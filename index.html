@@ -95,25 +95,71 @@ button.row:active,button.row:hover{background:var(--card)}
 #addF[hidden]{display:none}
 .warn{color:var(--bad)}
 #bkMsg.ok{color:var(--acc)}#bkMsg.ko{color:var(--bad)}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin-bottom:14px}
+#tabs button{border:0;background:none;font-weight:600;min-height:40px;color:var(--soft)}
+#tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+#scorebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-weight:600}
+#pts{font-size:20px;font-weight:800}
+#pts.pop{animation:pop .3s ease-out}
+@keyframes pop{50%{transform:scale(1.18)}}
+#combo{background:var(--acc);color:light-dark(#fff,#0b0c0e);border-radius:999px;padding:2px 12px;font-size:15px}
+#combo[hidden]{display:none}
+.stars{color:#e7a800;letter-spacing:1px;white-space:nowrap}
+.stars i{font-style:normal;color:var(--line)}
+#scorebar .stars{margin-left:auto;font-size:20px}
+#raceInfo{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:800;font-size:20px;pointer-events:none}
+#raceInfo[hidden]{display:none}
+#stage.win{animation:win .7s ease-out}
+@keyframes win{30%{box-shadow:0 0 0 6px var(--acc)}}
+#piano{position:relative;display:flex;height:clamp(150px,36vw,210px);max-width:640px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#piano .pw{flex:1;background:#fbfbf8;border:1px solid #b9b9c0;border-radius:0 0 9px 9px;min-height:0;margin:0 -.5px;padding:0 0 12px;display:flex;align-items:flex-end;justify-content:center;color:#15161a;font-weight:700;font-size:16px;-webkit-tap-highlight-color:transparent}
+#piano .pb{position:absolute;top:0;width:9.4%;height:60%;background:#17181c;border:1px solid #000;border-radius:0 0 6px 6px;min-height:0;padding:0;z-index:1;-webkit-tap-highlight-color:transparent}
+#piano .pw:active{background:#e4e9ff}#piano .pb:active{background:#3a3d48}
+#piano .pw.ok,#piano .pb.ok{background:var(--acc)!important;color:#fff}#piano .pw.ko,#piano .pb.ko{background:var(--bad)!important;color:#fff}
+#raceDlg p{margin:4px 20px 14px;font-size:17px}
+#raceDlg .big{margin:6px 20px 0}
+.acts{display:flex;gap:8px;justify-content:flex-end;padding:6px 20px 0}
+.acts .go{background:var(--acc);color:light-dark(#fff,#0b0c0e);border:0;font-weight:600}
+@media(max-width:600px){
+  header div{padding-block:10px;flex-wrap:nowrap;align-items:center}
+  h1{font-size:24px}
+  header p{display:none}
+  main{padding-block:12px 40px;gap:20px}
+  #tabs{margin-bottom:10px}
+  .top{flex-wrap:nowrap;margin-bottom:6px}
+  .lv{font-size:15px;line-height:1.3}.lv small{font-size:13px}
+  .tools{gap:6px}.top .tools button{padding:0 10px;min-height:40px;font-size:15px}
+  #scorebar{margin-bottom:6px}
+  #fb{margin:4px 0;min-height:28px;font-size:17px}
+}
+@media(max-width:360px){.top{flex-wrap:wrap}h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div><h1>Lecture de notes</h1><button id="who" title="Changer de profil">Profil</button><p style="flex-basis:100%">Nommez la note. Le niveau suivant s'ouvre quand vous maîtrisez celui-ci.</p></div></header>
+<header><div><h1>Lecture de notes</h1><button id="who" title="Changer de profil">Profil</button><p style="flex-basis:100%">Lisez la note, nommez-la ou jouez-la. Chaque niveau maîtrisé rapporte des étoiles.</p></div></header>
 <main>
 <section>
+  <div id="tabs" role="group" aria-label="Parcours"><button data-tr="noms">Noms des notes</button><button data-tr="clavier">Clavier</button></div>
   <div class="top">
     <div class="lv" id="lvname">Niveau 1</div>
     <div class="tools">
+      <button id="raceBtn" title="Contre-la-montre : un maximum de notes justes en 60 secondes">Chrono</button>
       <button id="hintBtn" aria-pressed="false" title="Afficher la note repère de la clé">Repère</button>
       <button id="sndBtn" aria-pressed="true" title="Jouer la note après chaque réponse">Son</button>
     </div>
   </div>
-  <div id="stage"><svg id="staff" viewBox="0 0 360 210" role="img" aria-label="Portée"></svg><div id="timer"></div></div>
+  <div id="scorebar"><span id="pts">0</span><span>pts</span><span id="combo" hidden></span><span class="stars" id="lvStars"></span></div>
+  <div id="stage"><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="raceInfo" hidden><span id="raceLeft"></span><span id="raceOk"></span></div><div id="timer"></div></div>
   <div id="fb" aria-live="polite"></div>
-  <div id="keys"></div>
-  <p class="hint">Clavier : touches 1 à 7 (1 = Do … 7 = Si). Le bouton « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.</p>
+  <div id="answers"></div>
+  <p class="hint" id="hintTxt"></p>
 </section>
+<dialog id="raceDlg" aria-labelledby="raceT" tabindex="-1">
+  <div class="sh"><h2 id="raceT">Contre-la-montre</h2><button id="raceX" class="x" aria-label="Fermer">×</button></div>
+  <div id="raceBody"></div>
+  <div class="acts"><button id="raceNo">Fermer</button><button id="raceGo" class="go">C'est parti</button></div>
+</dialog>
 <dialog id="dlg" aria-labelledby="dlgT" tabindex="-1">
   <div class="sh"><h2 id="dlgT">Qui joue ?</h2><button id="edit" class="link">Modifier</button><button id="close" class="x" aria-label="Fermer">×</button></div>
   <ul id="plist"></ul>
@@ -156,20 +202,41 @@ button.row:active,button.row:hover{background:var(--card)}
 const NAMES=['Do','Ré','Mi','Fa','Sol','La','Si'],EN=['C','D','E','F','G','A','B'],SEMI=[0,2,4,5,7,9,11];
 // d = octave*7 + degré (Do4 = 28). Ligne du bas : Mi4 (30) en clé de sol, Sol2 (18) en clé de fa.
 const BASE={G:30,F:18};
-const LEVELS=[
- {t:'Clé de sol',s:'Do à Sol',r:[['G',28,32]]},
- {t:'Clé de sol',s:'Do à Do (une octave)',r:[['G',28,35]]},
- {t:'Clé de sol',s:'Toute la portée',r:[['G',28,39]]},
- {t:'Clé de sol',s:'Lignes supplémentaires',r:[['G',26,42]]},
- {t:'Clé de fa',s:'Do à Do',r:[['F',21,28]]},
- {t:'Clé de fa',s:'Lignes supplémentaires',r:[['F',16,30]]},
- {t:'Sol et fa mélangées',s:'Portées principales',r:[['G',28,39],['F',18,28]]},
- {t:'Sol et fa, chrono',s:'4 secondes par note',r:[['G',28,39],['F',18,28]],lim:4},
- {t:'Tout, chrono',s:'Lignes sup., 2,5 s par note',r:[['G',26,42],['F',16,30]],lim:2.5}
-];
-const WIN=20,NEED=18,SLOW=5,WEIGHT=[0,16,8,4,2,1];
+const TRACKS={
+ noms:{levels:[
+  {t:'Clé de sol',s:'Do à Sol',r:[['G',28,32]]},
+  {t:'Clé de sol',s:'Do à Do (une octave)',r:[['G',28,35]]},
+  {t:'Clé de sol',s:'Toute la portée',r:[['G',28,39]]},
+  {t:'Clé de sol',s:'Lignes supplémentaires',r:[['G',26,42]]},
+  {t:'Clé de fa',s:'Do à Do',r:[['F',21,28]]},
+  {t:'Clé de fa',s:'Lignes supplémentaires',r:[['F',16,30]]},
+  {t:'Sol et fa mélangées',s:'Portées principales',r:[['G',28,39],['F',18,28]]},
+  {t:'Sol et fa, chrono',s:'4 secondes par note',r:[['G',28,39],['F',18,28]],lim:4},
+  {t:'Tout, chrono',s:'Lignes sup., 2,5 s par note',r:[['G',26,42],['F',16,30]],lim:2.5}]},
+ clavier:{levels:[
+  {t:'Clé de sol',s:'Do à Sol · touches nommées',r:[['G',28,32]],lab:'all'},
+  {t:'Clé de sol',s:'Do à Do · seul le Do est nommé',r:[['G',28,35]],lab:'do'},
+  {t:'Clé de sol',s:'Toute la portée · sans repère',r:[['G',28,39]]},
+  {t:'Clé de fa',s:'Do à Do · seul le Do est nommé',r:[['F',21,28]],lab:'do'},
+  {t:'Sol et fa mélangées',s:'Sans repère',r:[['G',28,39],['F',18,28]]},
+  {t:'Sol et fa, chrono',s:'4 secondes par note',r:[['G',28,39],['F',18,28]],lim:4}]}
+};
+const WIN=20,NEED=18,SLOW=5,WEIGHT=[0,16,8,4,2,1],RACE=60;
 const notesOf=L=>L.r.flatMap(([c,a,b])=>Array.from({length:b-a+1},(_,i)=>c+(a+i)));
-const fresh=()=>({lv:0,open:1,hist:{},box:{},st:{},snd:true});
+const newTrack=()=>({lv:0,open:1,hist:{},stars:{},best:{}});
+const fresh=()=>({track:'noms',tr:{noms:newTrack(),clavier:newTrack()},box:{},st:{},snd:true,pts:0});
+// Ancien format (un seul parcours) → parcours « Noms » ; les niveaux déjà passés reçoivent 1 étoile.
+function migrate(d){
+  if(!d.tr){
+    const t=newTrack();t.lv=d.lv||0;t.open=d.open||1;t.hist=d.hist||{};
+    for(let i=0;i<t.open-1;i++)t.stars[i]=1;
+    d.tr={noms:t};delete d.lv;delete d.open;delete d.hist;
+  }
+  for(const k in TRACKS)d.tr[k]=Object.assign(newTrack(),d.tr[k]||{});
+  if(!TRACKS[d.track])d.track='noms';
+  d.pts=d.pts||0;
+  return d;
+}
 // Profils : la liste est dans 'solfege-profiles', la progression de chacun dans 'solfege-p-<id>'.
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -182,19 +249,23 @@ if(!P||!P.list?.length){
 }
 if(!P.list.some(p=>p.id===P.cur))P.cur=P.list[0].id;
 let S;
-const loadS=()=>{S=Object.assign(fresh(),load('solfege-p-'+P.cur)||{})};
+const loadS=()=>{const d=load('solfege-p-'+P.cur);S=migrate(Object.assign({track:'noms',box:{},st:{},snd:true,pts:0},d&&typeof d==='object'?d:{}))};
 loadS();
 const save=()=>put('solfege-p-'+P.cur,S);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i);
-let cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null;
+const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,LV=()=>LVS()[T().lv];
+const piano=()=>S.track==='clavier';
+const fmt=n=>n.toLocaleString('fr-FR');
+let cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,race=null,paused=false;
 
 const label=k=>{const d=+k.slice(1);return NAMES[d%7]+Math.floor(d/7)+(k[0]=='G'?' (sol)':' (fa)')};
+const starHTML=n=>`<span class="stars" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 
 function pick(){
-  let lv=S.lv;
-  if(lv>0&&Math.random()<.2)lv=Math.floor(Math.random()*lv); // révision entrelacée
-  let pool=notesOf(LEVELS[lv]).filter(k=>k!==last);
+  let lv=T().lv;
+  if(!race&&lv>0&&Math.random()<.2)lv=Math.floor(Math.random()*lv); // révision entrelacée
+  let pool=notesOf(LVS()[lv]).filter(k=>k!==last);
   const w=pool.map(k=>WEIGHT[S.box[k]||1]);
   let x=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}
@@ -202,6 +273,7 @@ function pick(){
 }
 
 function draw(){
+  if(!cur)return;
   const c=cur[0],d=+cur.slice(1),p=d-BASE[c],Y=q=>140-q*8,X=230,ink='currentColor';
   let s='';
   for(let i=0;i<5;i++)s+=`<line x1="14" x2="346" y1="${Y(i*2)}" y2="${Y(i*2)}" stroke="${ink}" stroke-width="1.6"/>`;
@@ -223,77 +295,169 @@ function draw(){
   $('staff').setAttribute('aria-label','Portée en clé de '+(c=='G'?'sol':'fa'));
 }
 
+// Zone de réponse : boutons de noms, ou clavier d'une octave (Do à Si, touches noires comprises).
+const BLACK=[[0,1],[1,3],[3,6],[4,8],[5,10]]; // [touche blanche à gauche, demi-ton]
+function renderAnswers(){
+  if(!piano()){
+    $('answers').innerHTML=`<div id="keys">${NAMES.map((n,i)=>`<button data-i="${i}">${n}<small>${EN[i]}</small></button>`).join('')}</div>`;
+    $('hintTxt').textContent="Clavier d'ordinateur : touches 1 à 7 (1 = Do … 7 = Si). « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.";
+    return;
+  }
+  const lab=LV().lab;
+  $('answers').innerHTML=`<div id="piano">${NAMES.map((n,i)=>`<button class="pw" data-i="${i}" aria-label="${n}"><span>${lab==='all'||(lab==='do'&&i===0)?n:''}</span></button>`).join('')}${BLACK.map(([w,st])=>`<button class="pb" data-s="${st}" style="left:calc(${((w+1)*100/7).toFixed(3)}% - 4.7%)" aria-label="Touche noire"></button>`).join('')}</div>`;
+  $('hintTxt').textContent="Touchez la touche qui correspond à la note, dans n'importe quelle octave. Les touches noires (dièses et bémols) viendront à l'étape suivante : pour l'instant, la réponse est toujours une touche blanche.";
+}
+
 function next(){
+  if(paused)return;
   cur=pick();last=cur;busy=false;
   $('fb').textContent='';$('fb').className='';
-  document.querySelectorAll('#keys button').forEach(b=>b.className='');
+  document.querySelectorAll('#answers .ok,#answers .ko').forEach(b=>b.classList.remove('ok','ko'));
   draw();t0=performance.now();
+  if(race)return;
   cancelAnimationFrame(raf);$('timer').style.width='0';
-  const lim=LEVELS[S.lv].lim;
+  const lim=LV().lim;
   if(lim){const tick=()=>{const e=(performance.now()-t0)/1000;$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim)answer(-1);else raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 }
 
-function play(d){
+function play(midi,delay=0){
   if(!S.snd)return;
   try{
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-    const m=12*(Math.floor(d/7)+1)+SEMI[d%7],f=440*2**((m-69)/12),t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
-    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.2);
-    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.25);
+    const f=440*2**((midi-69)/12),t=ctx.currentTime+delay,g=ctx.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);g.connect(ctx.destination);
+    [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([h,type,v])=>{
+      const o=ctx.createOscillator(),gg=ctx.createGain();o.type=type;o.frequency.value=f*h;gg.gain.value=v;o.connect(gg).connect(g);o.start(t);o.stop(t+1.45);
+    });
   }catch(e){}
 }
+const midiOf=(d,semi)=>12*(Math.floor(d/7)+1)+(semi??SEMI[d%7]);
 
-function answer(i){
-  if(busy)return;busy=true;cancelAnimationFrame(raf);
-  const d=+cur.slice(1),good=d%7,ok=i===good,t=(performance.now()-t0)/1000,L=LEVELS[S.lv],lim=L.lim||SLOW;
-  const h=S.hist[S.lv]=(S.hist[S.lv]||[]);h.push([ok?1:0,Math.round(t*10)/10]);if(h.length>WIN)h.shift();
+// i : degré choisi (0 = Do … 6 = Si), -1 = temps écoulé, -2 = touche noire. el : bouton touché.
+function answer(i,el,semi){
+  if(busy||paused)return;busy=true;cancelAnimationFrame(raf);
+  const d=+cur.slice(1),good=d%7,ok=i===good,t=(performance.now()-t0)/1000,lim=LV().lim||SLOW;
   const st=S.st[cur]=(S.st[cur]||[0,0]);st[1]++;if(ok)st[0]++;
   const b=S.box[cur]||1;S.box[cur]=!ok?1:(t<=lim&&!hint?Math.min(5,b+1):b);
-  const keys=$('keys').children;
-  keys[good].className='ok';if(!ok&&i>=0)keys[i].className='ko';
+  // Points et combo
+  if(ok){combo++;const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=10*mult+(t<=lim/2?5:0);$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop')}
+  else combo=0;
+  // Retour visuel et sonore
+  const goodEl=$('answers').querySelector(`[data-i="${good}"]`);goodEl?.classList.add('ok');
+  if(!ok&&el)el.classList.add('ko');
+  if(piano()&&i!==-1){play(midiOf(d,semi));if(!ok)play(midiOf(d),.45)}else play(midiOf(d));
   $('fb').className=ok?'ok':'ko';
-  $('fb').textContent=ok?`${NAMES[good]} — ${t.toFixed(1)} s`:(i<0?'Temps écoulé — ':'')+`C'était ${NAMES[good]}`;
-  play(d);
-  check();save();render();
-  setTimeout(next,ok?650:1500);
+  $('fb').textContent=ok?`${NAMES[good]} — ${t.toFixed(1)} s`:(i===-1?'Temps écoulé — ':'')+`C'était ${NAMES[good]}`;
+  if(race){ok?race.ok++:race.ko++;save();render();setTimeout(next,ok?220:700);return}
+  const h=T().hist[T().lv]=(T().hist[T().lv]||[]);h.push([ok?1:0,Math.round(t*10)/10]);if(h.length>WIN)h.shift();
+  const won=check();save();render();
+  setTimeout(next,won?1800:ok?650:1500);
 }
 
 function stats(lv){
-  const h=S.hist[lv]||[],n=h.length,ok=h.reduce((a,x)=>a+x[0],0),ts=h.map(x=>x[1]).sort((a,b)=>a-b);
-  return{n,ok,med:n?ts[Math.floor(n/2)]:0,lim:LEVELS[lv].lim||SLOW};
+  const h=T().hist[lv]||[],n=h.length,ok=h.reduce((a,x)=>a+x[0],0),ts=h.map(x=>x[1]).sort((a,b)=>a-b);
+  return{n,ok,med:n?ts[Math.floor(n/2)]:0,lim:LVS()[lv].lim||SLOW};
+}
+// Étoiles sur les 20 dernières réponses : ★ = maîtrise ; ★★ = 19 justes et rapide ; ★★★ = sans faute et très rapide.
+function starsOf(s){
+  if(s.n<WIN||s.ok<NEED||s.med>s.lim)return 0;
+  if(s.ok===WIN&&s.med<=s.lim*.5)return 3;
+  if(s.ok>=19&&s.med<=s.lim*.75)return 2;
+  return 1;
 }
 function check(){
-  const s=stats(S.lv);
-  if(s.n>=WIN&&s.ok>=NEED&&s.med<=s.lim&&S.open===S.lv+1&&S.open<LEVELS.length){
-    S.open++;setTimeout(()=>{$('fb').className='ok';$('fb').textContent='Niveau maîtrisé ! Le niveau '+S.open+' est ouvert.'},10);
-  }
+  const tr=T(),lv=tr.lv,n=starsOf(stats(lv)),prev=tr.stars[lv]||0;
+  if(n<=prev)return false;
+  tr.stars[lv]=n;S.pts+=100*(n-prev);
+  let m=`${'★'.repeat(n)} Niveau réussi ! +${100*(n-prev)} pts`;
+  if(tr.open===lv+1&&tr.open<LVS().length){tr.open++;m+=` · le niveau ${tr.open} est ouvert`}
+  setTimeout(()=>{$('fb').className='ok';$('fb').textContent=m},10);
+  $('stage').classList.remove('win');void $('stage').offsetWidth;$('stage').classList.add('win');
+  return true;
 }
 
 function render(){
-  const L=LEVELS[S.lv],s=stats(S.lv);
-  $('lvname').innerHTML=`Niveau ${S.lv+1} · ${L.t}<small>${L.s}</small>`;
+  const tr=T(),L=LV(),s=stats(tr.lv);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tr===S.track));
+  $('lvname').innerHTML=`Niveau ${tr.lv+1} · ${L.t}<small>${L.s}</small>`;
+  $('pts').textContent=fmt(S.pts);
+  const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;
+  $('combo').hidden=combo<2;$('combo').textContent=`Combo ${combo}`+(mult>1?` · ×${mult}`:'');
+  $('lvStars').innerHTML=starHTML(tr.stars[tr.lv]||0).replace(/^<span class="stars"/,'<span');
   $('acc').textContent=s.n?Math.round(s.ok/s.n*100)+' %':'–';
   $('accBar').style.width=(s.n?s.ok/WIN*100:0)+'%';
-  $('crit').innerHTML=`<span>Réponses (sur ${WIN})</span><b>${s.n}</b><span>Justes (objectif ${NEED})</span><b>${s.ok}</b><span>Temps médian (max ${String(s.lim).replace('.',',')} s)</span><b>${s.n?String(s.med).replace('.',','):'–'} s</b>`;
-  $('levels').innerHTML=LEVELS.map((l,i)=>{const done=i<S.open-1;return`<li><button data-lv="${i}" ${i>=S.open?'disabled':''} class="${i===S.lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span><span>${done?'✓':i>=S.open?'🔒︎':''}</span></button></li>`}).join('');
+  $('crit').innerHTML=`<span>Réponses (sur ${WIN})</span><b>${s.n}</b><span>Justes (★ à ${NEED}, ★★ à 19, ★★★ à 20)</span><b>${s.ok}</b><span>Temps médian (max ${String(s.lim).replace('.',',')} s)</span><b>${s.n?String(s.med).replace('.',','):'–'} s</b><span>Record chrono 60 s</span><b>${tr.best[tr.lv]??'–'}</b>`;
+  $('levels').innerHTML=LVS().map((l,i)=>`<li><button data-lv="${i}" ${i>=tr.open?'disabled':''} class="${i===tr.lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span>${i>=tr.open?'<span>🔒︎</span>':starHTML(tr.stars[i]||0)}</button></li>`).join('');
   const wk=Object.entries(S.st).filter(([,v])=>v[1]>=3&&v[0]<v[1]).map(([k,v])=>[k,v[0]/v[1],v]).sort((a,b)=>a[1]-b[1]).slice(0,6);
   $('weak').innerHTML=wk.length?wk.map(([k,r,v])=>`<div class="wk"><span>${label(k)}</span><div class="bar"><i style="width:${(1-r)*100}%"></i></div><span>${Math.round(r*100)} %</span></div>`).join('')+'<p class="muted">Taux de réussite ; ces notes reviennent plus souvent.</p>':'<p class="muted">Pas encore de note difficile repérée (il faut au moins 3 essais par note).</p>';
   $('sndBtn').setAttribute('aria-pressed',S.snd);
+  if(race){const left=Math.max(0,Math.ceil((race.end-performance.now())/1000));$('raceLeft').textContent=left+' s';$('raceOk').textContent=race.ok+' juste'+(race.ok>1?'s':'')}
+  $('raceInfo').hidden=!race;
 }
 
-$('keys').innerHTML=NAMES.map((n,i)=>`<button data-i="${i}">${n}<small>${EN[i]}</small></button>`).join('');
-$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)});
-addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(k>=1&&k<=7&&!e.ctrlKey&&!e.metaKey){e.preventDefault();answer(k-1)}});
-$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.lv=+b.dataset.lv;save();render();next()});
+// ---- Contre-la-montre ----
+const openSheet=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}d.focus()};
+const closeSheet=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
+function raceIntro(){
+  stopRace();paused=true;cancelAnimationFrame(raf);
+  const best=T().best[T().lv];
+  $('raceT').textContent='Contre-la-montre';
+  $('raceBody').innerHTML=`<p>Un maximum de notes justes en ${RACE} secondes, sur le niveau « ${esc(LV().t)} — ${esc(LV().s)} ».</p><p class="muted" style="margin-top:-8px">${best!=null?`Votre record : <b>${best}</b> notes.`:'Pas encore de record sur ce niveau.'} Les erreurs ne retirent rien, mais cassent le combo.</p>`;
+  $('raceGo').textContent="C'est parti";
+  openSheet($('raceDlg'));
+}
+function startRace(){
+  closeSheet($('raceDlg'));paused=false;combo=0;
+  race={end:performance.now()+RACE*1000,ok:0,ko:0};
+  const tick=()=>{
+    if(!race)return;
+    const left=(race.end-performance.now())/1000;
+    $('timer').style.width=Math.max(0,left/RACE*100)+'%';
+    $('raceLeft').textContent=Math.max(0,Math.ceil(left))+' s';
+    if(left<=0)return endRace();
+    race.raf=requestAnimationFrame(tick);
+  };
+  render();next();tick();
+}
+function stopRace(){if(race){cancelAnimationFrame(race.raf);race=null;$('raceInfo').hidden=true;$('timer').style.width='0'}}
+function endRace(){
+  const r=race;stopRace();paused=true;busy=true;
+  const tr=T(),best=tr.best[tr.lv],rec=best==null||r.ok>best;
+  if(rec)tr.best[tr.lv]=r.ok;
+  const bonus=rec&&best!=null?50:0;S.pts+=bonus;save();render();
+  $('raceT').textContent=rec&&best!=null?'Nouveau record !':'Temps écoulé !';
+  $('raceBody').innerHTML=`<div class="big">${r.ok} note${r.ok>1?'s':''}</div><p>${r.ko} erreur${r.ko>1?'s':''}`+
+    (best==null?' · premier record enregistré.':rec?` · ancien record : ${best}. +${bonus} pts`:` · record : ${best}.`)+'</p>';
+  $('raceGo').textContent='Rejouer';
+  openSheet($('raceDlg'));
+  if(rec&&best!=null){$('stage').classList.remove('win');void $('stage').offsetWidth;$('stage').classList.add('win')}
+}
+$('raceBtn').addEventListener('click',raceIntro);
+$('raceGo').addEventListener('click',startRace);
+const raceClose=()=>{closeSheet($('raceDlg'));paused=false;next()};
+$('raceNo').addEventListener('click',raceClose);
+$('raceX').addEventListener('click',raceClose);
+$('raceDlg').addEventListener('cancel',e=>{e.preventDefault();raceClose()});
+$('raceDlg').addEventListener('click',e=>{if(e.target===$('raceDlg'))raceClose()});
+
+// ---- Commandes ----
+$('answers').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
+});
+addEventListener('keydown',e=>{if($('dlg').open||$('raceDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(k>=1&&k<=7&&!e.ctrlKey&&!e.metaKey){e.preventDefault();answer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`))}});
+const changeLevel=()=>{stopRace();combo=0;last=null;save();renderAnswers();render();next()};
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;T().lv=+b.dataset.lv;changeLevel()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.tr===S.track)return;S.track=b.dataset.tr;changeLevel()});
 $('sndBtn').addEventListener('click',()=>{S.snd=!S.snd;save();render()});
 $('hintBtn').addEventListener('click',e=>{hint=!hint;e.currentTarget.setAttribute('aria-pressed',hint);draw()});
 let armed=false;
 $('reset').addEventListener('click',e=>{
   if(!armed){armed=true;e.target.textContent='Cliquer encore pour confirmer';setTimeout(()=>{armed=false;e.target.textContent='Remettre la progression à zéro'},3000);return}
-  S=fresh();save();armed=false;e.target.textContent='Remettre la progression à zéro';render();next();
+  S=fresh();armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='5';
+const APP_VERSION='6';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -308,6 +472,10 @@ const COLS=['#2f5bff','#e0602c','#14917f','#b0459a','#9a7400','#56677a'];
 const col=id=>COLS[Math.max(0,P.list.findIndex(p=>p.id===id))%COLS.length];
 const av=p=>`<span class="av" style="background:${col(p.id)}" aria-hidden="true">${esc((p.name.trim()[0]||'?').toUpperCase())}</span>`;
 const curP=()=>P.list.find(p=>p.id===P.cur);
+function sumP(d){
+  const t=d.tr;if(!t)return`Noms : niveau ${(d.lv||0)+1}`;
+  return`Noms : niv. ${(t.noms?.lv||0)+1} · Clavier : niv. ${(t.clavier?.lv||0)+1} · ${fmt(d.pts||0)} pts`;
+}
 function renderProfiles(){
   $('who').innerHTML=av(curP())+`<span>${esc(curP().name)}</span>`;
   $('edit').textContent=editMode?'Terminé':'Modifier';
@@ -315,15 +483,15 @@ function renderProfiles(){
     if(editMode)return`<li><div class="row">${av(p)}<input data-ren="${p.id}" value="${esc(p.name)}" maxlength="24" aria-label="Nom du profil">`+
       (P.list.length>1?`<button class="del" data-del="${p.id}">${delArm===p.id?'Confirmer ?':'Supprimer'}</button>`:'')+`</div></li>`;
     const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
-    return`<li><button class="row" data-id="${p.id}" ${p.id===P.cur?'aria-current="true"':''}>${av(p)}<span class="nm">${esc(p.name)}<small>Niveau ${(d.lv||0)+1}</small></span>${p.id===P.cur?'<span class="ck" aria-label="profil actif">✓</span>':''}</button></li>`;
+    return`<li><button class="row" data-id="${p.id}" ${p.id===P.cur?'aria-current="true"':''}>${av(p)}<span class="nm">${esc(p.name)}<small>${sumP(d)}</small></span>${p.id===P.cur?'<span class="ck" aria-label="profil actif">✓</span>':''}</button></li>`;
   }).join('');
   $('addF').hidden=editMode;
 }
 function openDlg(){editMode=false;delArm=null;renderProfiles();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}$('dlg').focus()}
 function closeDlg(){try{$('dlg').close()}catch(e){$('dlg').removeAttribute('open')}}
 function switchTo(id){
-  P.cur=id;put('solfege-profiles',P);loadS();last=null;
-  render();renderProfiles();next();
+  P.cur=id;put('solfege-profiles',P);loadS();
+  changeLevel();renderProfiles();
 }
 $('who').addEventListener('click',openDlg);
 $('close').addEventListener('click',closeDlg);
@@ -386,7 +554,7 @@ $('bkLoad').addEventListener('click',()=>{
     P.list.forEach(p=>{try{localStorage.removeItem('solfege-p-'+p.id)}catch(e){}});
     P=b.profiles;Object.entries(b.data).forEach(([id,d])=>put('solfege-p-'+id,d));
     put('solfege-profiles',P);
-    loadS();last=null;render();renderProfiles();next();
+    loadS();changeLevel();renderProfiles();
     msg('Sauvegarde restaurée.','ok');return;
   }
   $('bkFile').value='';$('bkFile').click();
@@ -418,7 +586,7 @@ $('upd').addEventListener('click',async()=>{
   }catch(e){$('updMsg').textContent='Pas de connexion : réessayez avec du réseau.'}
 });
 bkInfo();
-render();renderProfiles();next();
+renderAnswers();render();renderProfiles();next();
 if(firstRun||P.list.length>1)openDlg();
 if(document.fonts)document.fonts.ready.then(draw);
 }

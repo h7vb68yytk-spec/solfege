@@ -13,6 +13,17 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 | `fonts/` | Polices intégrées (Figtree, Noto Music) |
 | `icons/` | Icônes de l'application |
 
+## Parcours et jeu
+
+- **Deux parcours**, chacun avec ses niveaux : **Noms des notes** (on nomme la note) et **Clavier**
+  (on touche la bonne touche d'un clavier d'une octave ; les repères écrits sur les touches disparaissent au fil des niveaux).
+- **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
+  plus 5 pour une réponse rapide.
+- **Étoiles** par niveau, calculées sur les 20 dernières réponses :
+  ★ = 18 justes et temps médian sous la limite (le niveau suivant s'ouvre) ;
+  ★★ = 19 justes et rapide ; ★★★ = 20 justes et très rapide. Chaque nouvelle étoile rapporte 100 points.
+- **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
+
 ## Mise en ligne avec GitHub Pages (une seule fois)
 
 1. Créez un compte sur https://github.com (gratuit).

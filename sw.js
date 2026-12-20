@@ -1,6 +1,6 @@
 // Service worker : met l'application en cache pour qu'elle fonctionne hors ligne.
 // À chaque mise à jour des fichiers, augmenter VERSION (et APP_VERSION dans index.html).
-const VERSION = 'solfege-v5';
+const VERSION = 'solfege-v6';
 const FILES = ['./', 'index.html', 'manifest.json',
   'fonts/noto-music.woff2', 'fonts/figtree-400.woff2', 'fonts/figtree-600.woff2', 'fonts/figtree-800.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
