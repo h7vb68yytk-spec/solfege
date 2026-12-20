@@ -1,0 +1,58 @@
+# Lecture de notes — application installable (PWA)
+
+Application d'entraînement à la lecture de notes (clés de sol et de fa, 9 niveaux).
+Elle s'installe sur un téléphone comme une application et fonctionne hors ligne.
+
+## Contenu
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application |
+| `manifest.json` | Nom, icône et couleurs de l'application installée |
+| `sw.js` | Service worker : cache pour le fonctionnement hors ligne |
+| `fonts/` | Polices intégrées (Figtree, Noto Music) |
+| `icons/` | Icônes de l'application |
+
+## Mise en ligne avec GitHub Pages (une seule fois)
+
+1. Créez un compte sur https://github.com (gratuit).
+2. Cliquez sur **+** en haut à droite, puis **New repository**.
+   - Nom : `solfege`
+   - Visibilité : **Public** (GitHub Pages gratuit l'exige)
+   - Cliquez sur **Create repository**.
+3. Sur la page du dépôt, cliquez sur le lien **uploading an existing file**.
+   Faites glisser **le contenu** du dossier décompressé : `index.html`, `manifest.json`, `sw.js`,
+   `LISEZMOI.md` et les dossiers `fonts` et `icons`.
+   Cliquez sur **Commit changes**.
+4. Allez dans **Settings**, puis **Pages**.
+   Dans « Build and deployment » : Source = **Deploy from a branch**, Branch = **main**, dossier **/ (root)**.
+   Cliquez sur **Save**.
+5. Après une à deux minutes, l'adresse s'affiche en haut de cette page :
+   `https://VOTRE-NOM.github.io/solfege/`
+
+## Installation sur le téléphone
+
+- **iPhone :** ouvrez l'adresse dans **Safari**, touchez **Partager**, puis **Sur l'écran d'accueil**.
+- **Android :** ouvrez l'adresse dans **Chrome**, touchez le menu **⋮**, puis **Installer l'application**
+  (ou **Ajouter à l'écran d'accueil**).
+
+Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors ligne.
+
+## Mettre à jour l'application
+
+1. Remplacez le ou les fichiers modifiés dans le dépôt GitHub (**Add file**, puis **Upload files**).
+2. Dans `sw.js`, augmentez le numéro de version : `solfege-v1` devient `solfege-v2`, et ainsi de suite.
+3. Sur le téléphone, la nouvelle version s'applique au deuxième lancement suivant :
+   le premier lancement la télécharge en arrière-plan.
+
+## Bon à savoir
+
+- La progression est enregistrée **sur le téléphone uniquement**, dans le stockage du navigateur.
+  Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue.
+- Sur iPhone, Safari peut effacer les données d'un site non ouvert depuis longtemps.
+  Une application ajoutée à l'écran d'accueil n'est en principe pas concernée.
+
+## Licences des polices
+
+Figtree et Noto Music sont distribuées sous licence SIL Open Font License 1.1 :
+https://openfontlicense.org
