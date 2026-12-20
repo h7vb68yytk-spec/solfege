@@ -68,21 +68,33 @@ aside section{margin-bottom:26px}
 .wk span:last-child{text-align:end;color:var(--soft)}
 .muted{color:var(--soft);font-size:14px}
 #reset{margin-top:8px;font-size:14px;min-height:36px}
-#who{background:transparent;color:var(--bandInk);border-color:#45474f;font-weight:600}
-dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,92vw)}
-dialog::backdrop{background:#000a}
-#plist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
-#plist li{display:flex;gap:6px;align-items:stretch}
-#plist .pick{flex:1;text-align:start;display:flex;flex-direction:column;justify-content:center;padding-block:6px;line-height:1.3}
-#plist .pick small{color:var(--soft)}
-#plist .on{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
-#plist .sm{font-size:14px;padding:0 10px;flex:none}
-#plist .del{color:var(--bad)}
-#plist input,#addF input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-#addF{display:flex;gap:8px;margin-bottom:12px}
+#who{display:flex;align-items:center;gap:8px;background:#ffffff1a;border:0;border-radius:999px;padding:0 14px 0 6px;color:var(--bandInk);font-weight:600;min-height:44px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+#who .av{width:32px;height:32px;font-size:15px}
+dialog{border:0;padding:0 0 calc(14px + env(safe-area-inset-bottom));width:min(440px,100%);max-width:100%;border-radius:20px;background:var(--bg);color:var(--ink)}
+dialog:focus{outline:none}
+dialog::backdrop{background:#0009}
+dialog[open]{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
+.sh{display:flex;align-items:center;gap:6px;padding:18px 14px 6px 20px}
+.sh h2{flex:1;margin:0;font-size:22px}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:0 10px}
+.x{background:var(--card);border:0;border-radius:50%;width:36px;min-height:36px;padding:0;font-size:22px;line-height:1;color:var(--soft)}
+#plist{list-style:none;margin:0;padding:0 8px}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border:0;background:none;border-radius:12px;text-align:start;min-height:64px}
+button.row:active,button.row:hover{background:var(--card)}
+.nm{flex:1;display:flex;flex-direction:column;line-height:1.25;font-size:17px;font-weight:600}
+.nm small{font-weight:400;color:var(--soft);font-size:14px}
+.ck{color:var(--acc);font-size:22px;font-weight:800}
+.row input{flex:1;font:inherit;font-size:17px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.del{background:none;border:0;color:var(--bad);font-size:15px;padding:0 6px}
+#addF{display:flex;gap:8px;padding:14px 20px 4px;margin-top:6px;border-top:1px solid var(--line)}
+#addF input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#addF button{background:var(--acc);color:light-dark(#fff,#0b0c0e);border:0;font-weight:600}
+#addF[hidden]{display:none}
 .warn{color:var(--bad)}
 #bkMsg.ok{color:var(--acc)}#bkMsg.ko{color:var(--bad)}
-.dlgEnd{display:flex;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -102,11 +114,10 @@ dialog::backdrop{background:#000a}
   <div id="keys"></div>
   <p class="hint">Clavier : touches 1 à 7 (1 = Do … 7 = Si). Le bouton « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.</p>
 </section>
-<dialog id="dlg" aria-labelledby="dlgT">
-  <h2 id="dlgT">Qui joue ?</h2>
+<dialog id="dlg" aria-labelledby="dlgT" tabindex="-1">
+  <div class="sh"><h2 id="dlgT">Qui joue ?</h2><button id="edit" class="link">Modifier</button><button id="close" class="x" aria-label="Fermer">×</button></div>
   <ul id="plist"></ul>
-  <form id="addF"><input id="newName" maxlength="24" placeholder="Prénom" aria-label="Nom du nouveau profil" autocomplete="off"><button>Ajouter</button></form>
-  <div class="dlgEnd"><button id="close">Fermer</button></div>
+  <form id="addF"><input id="newName" maxlength="24" placeholder="Nouveau profil (prénom)" aria-label="Nom du nouveau profil" autocomplete="off"><button>Ajouter</button></form>
 </dialog>
 <aside>
   <section>
@@ -282,7 +293,7 @@ $('reset').addEventListener('click',e=>{
   S=fresh();save();armed=false;e.target.textContent='Remettre la progression à zéro';render();next();
 });
 // ---- Mises à jour ----
-const APP_VERSION='4';
+const APP_VERSION='5';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -292,20 +303,23 @@ if('serviceWorker' in navigator){
   // L'application revient au premier plan : on vérifie s'il y a du neuf.
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg?.update().catch(()=>{})});
 }
-let editing=null,delArm=null;
-const curName=()=>P.list.find(p=>p.id===P.cur).name;
+let editMode=false,delArm=null;
+const COLS=['#2f5bff','#e0602c','#14917f','#b0459a','#9a7400','#56677a'];
+const col=id=>COLS[Math.max(0,P.list.findIndex(p=>p.id===id))%COLS.length];
+const av=p=>`<span class="av" style="background:${col(p.id)}" aria-hidden="true">${esc((p.name.trim()[0]||'?').toUpperCase())}</span>`;
+const curP=()=>P.list.find(p=>p.id===P.cur);
 function renderProfiles(){
-  $('who').textContent=curName()+' ▾';
+  $('who').innerHTML=av(curP())+`<span>${esc(curP().name)}</span>`;
+  $('edit').textContent=editMode?'Terminé':'Modifier';
   $('plist').innerHTML=P.list.map(p=>{
-    if(p.id===editing)return`<li><form class="ren" data-id="${p.id}" style="display:flex;gap:6px;flex:1"><input value="${esc(p.name)}" maxlength="24" aria-label="Nouveau nom"><button>OK</button></form></li>`;
+    if(editMode)return`<li><div class="row">${av(p)}<input data-ren="${p.id}" value="${esc(p.name)}" maxlength="24" aria-label="Nom du profil">`+
+      (P.list.length>1?`<button class="del" data-del="${p.id}">${delArm===p.id?'Confirmer ?':'Supprimer'}</button>`:'')+`</div></li>`;
     const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
-    const lv=(d.lv||0)+1,open=d.open||1;
-    return`<li><button class="pick ${p.id===P.cur?'on':''}" data-id="${p.id}">${esc(p.name)}<small>Niveau ${lv}</small></button>`+
-      `<button class="sm" data-ren="${p.id}">Renommer</button>`+
-      (P.list.length>1?`<button class="sm del" data-del="${p.id}">${delArm===p.id?'Confirmer':'Supprimer'}</button>`:'')+`</li>`;
+    return`<li><button class="row" data-id="${p.id}" ${p.id===P.cur?'aria-current="true"':''}>${av(p)}<span class="nm">${esc(p.name)}<small>Niveau ${(d.lv||0)+1}</small></span>${p.id===P.cur?'<span class="ck" aria-label="profil actif">✓</span>':''}</button></li>`;
   }).join('');
+  $('addF').hidden=editMode;
 }
-function openDlg(){editing=null;delArm=null;renderProfiles();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}}
+function openDlg(){editMode=false;delArm=null;renderProfiles();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}$('dlg').focus()}
 function closeDlg(){try{$('dlg').close()}catch(e){$('dlg').removeAttribute('open')}}
 function switchTo(id){
   P.cur=id;put('solfege-profiles',P);loadS();last=null;
@@ -313,22 +327,24 @@ function switchTo(id){
 }
 $('who').addEventListener('click',openDlg);
 $('close').addEventListener('click',closeDlg);
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()}); // appui hors du panneau
+$('edit').addEventListener('click',()=>{editMode=!editMode;delArm=null;renderProfiles()});
 $('plist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.id){if(b.dataset.id!==P.cur)switchTo(b.dataset.id);closeDlg();return}
-  if(b.dataset.ren){editing=b.dataset.ren;delArm=null;renderProfiles();$('plist').querySelector('.ren input').select();return}
   if(b.dataset.del){
     const id=b.dataset.del;
     if(delArm!==id){delArm=id;renderProfiles();setTimeout(()=>{if(delArm===id){delArm=null;renderProfiles()}},3000);return}
     P.list=P.list.filter(p=>p.id!==id);try{localStorage.removeItem('solfege-p-'+id)}catch(e){}
-    delArm=null;
+    delArm=null;if(P.list.length<2)editMode=false;
     if(P.cur===id)switchTo(P.list[0].id);else{put('solfege-profiles',P);renderProfiles()}
   }
 });
-$('plist').addEventListener('submit',e=>{
-  e.preventDefault();const f=e.target,n=f.querySelector('input').value.trim();
-  if(n){P.list.find(p=>p.id===f.dataset.id).name=n;put('solfege-profiles',P)}
-  editing=null;renderProfiles();
+$('plist').addEventListener('change',e=>{
+  const i=e.target.closest('input[data-ren]');if(!i)return;
+  const n=i.value.trim();if(!n)return renderProfiles();
+  P.list.find(p=>p.id===i.dataset.ren).name=n;put('solfege-profiles',P);
+  $('who').innerHTML=av(curP())+`<span>${esc(curP().name)}</span>`;
 });
 $('addF').addEventListener('submit',e=>{
   e.preventDefault();const n=$('newName').value.trim();if(!n)return;
