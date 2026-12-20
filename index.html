@@ -305,6 +305,7 @@ body.rot #piano{visibility:hidden}
     <p id="micSt" aria-live="polite"></p>
     <div class="mlev" aria-hidden="true"><b id="micLev"></b></div>
     <div id="micNote" aria-live="polite">–</div><div id="micCents"></div>
+    <p id="micDiag" class="muted" style="font-size:12px;margin:8px 0 0;text-align:center"></p>
     <div class="acts" style="padding:12px 0 0;flex-wrap:wrap"><button id="micCal">Régler le micro</button><button id="micOff" hidden>Désactiver</button><button id="micOn" class="go">Activer</button></div>
   </div>
 </dialog>
@@ -933,10 +934,16 @@ async function micOpen(){
   if(mic||micBusy)return!!mic;
   if(!navigator.mediaDevices?.getUserMedia){micMsg("Ce navigateur ne donne pas accès au micro.",'ko');return false}
   micBusy=true;
+  // Contexte audio créé ou réveillé PENDANT le toucher (iOS refuse de le démarrer après une attente)
+  const c=ac();
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const c=ac(),src=c.createMediaStreamSource(st),an=c.createAnalyser();an.fftSize=2048;src.connect(an);
-    mic={st,src,an,buf:new Float32Array(2048),det:window.MIC.detector(c.sampleRate,S.micCal||{})};
+    // iOS peut suspendre le son en ouvrant le micro : on le relance
+    if(c.state!=='running')try{await c.resume()}catch(e){}
+    const src=c.createMediaStreamSource(st),an=c.createAnalyser(),z=c.createGain();an.fftSize=2048;z.gain.value=0;
+    // Safari ne calcule un analyseur que s'il est relié à la sortie : on le relie, volume à zéro
+    src.connect(an);an.connect(z);z.connect(c.destination);
+    mic={st,src,an,z,buf:new Float32Array(2048),bb:new Uint8Array(2048),det:window.MIC.detector(c.sampleRate,S.micCal||{}),max:0,t0:performance.now()};
     mic.timer=setInterval(micTick,35);micBusy=false;
     if(!micWant()){micClose();return false}
     micMsg(S.micCal?'Micro prêt : jouez quelques notes pour vérifier.':'Micro prêt. Touchez « Régler le micro » pour l’adapter à votre piano.','ok');
@@ -946,17 +953,23 @@ async function micOpen(){
     if(!$('micDlg').open&&S.mic){S.mic=false;save();render();toast('🎤 Micro refusé : piano réel désactivé')}
     return false}
 }
-function micClose(){if(!mic)return;clearInterval(mic.timer);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect()}catch(e){}mic=null;$('micInd').hidden=true;renderAnswers()}
+function micClose(){if(!mic)return;clearInterval(mic.timer);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.z.disconnect()}catch(e){}mic=null;$('micInd').hidden=true;renderAnswers()}
 // Le micro reste ouvert une minute entre deux exercices : iOS ne redemande pas l'autorisation à chaque fois.
 let micT=0;
 function micSync(){clearTimeout(micT);if(micWant())micOpen();else if(mic)micT=setTimeout(()=>{if(!micWant())micClose()},S.mic&&!document.hidden?60000:0);$('micInd').hidden=!micUse()}
 function micMsg(t,c){$('micSt').textContent=t;$('micSt').className=c||''}
 function micTick(){
   if(!mic)return;
-  mic.an.getFloatTimeDomainData(mic.buf);
+  // Anciens Safari : pas de lecture en nombres décimaux, on passe par les octets
+  if(mic.an.getFloatTimeDomainData)mic.an.getFloatTimeDomainData(mic.buf);else{mic.an.getByteTimeDomainData(mic.bb);for(let i=0;i<2048;i++)mic.buf[i]=(mic.bb[i]-128)/128}
+  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
   const ev=mic.det.feed(mic.buf),lv=Math.min(100,Math.sqrt(ev.rms/.25)*100)+'%';
+  mic.max=Math.max(mic.max,ev.rms);
   if($('micDlg').open){
     $('micLev').style.width=lv;
+    const tr=mic.st.getAudioTracks()[0];
+    $('micDiag').textContent=`Diagnostic : son ${ctx?.state==='running'?'actif':ctx?.state||'?'} · ${ctx?.sampleRate||'?'} Hz · micro ${tr?.readyState==='live'?(tr.muted?'coupé par le système':'ouvert'):'fermé'} · niveau max ${(mic.max*1000).toFixed(1)}`;
+    if(mic.max===0&&performance.now()-mic.t0>2500&&!micCalib)micMsg("Le micro ne transmet aucun son. Fermez l'application (balayage vers le haut), rouvrez-la et réessayez ; vérifiez aussi Réglages › Confidentialité › Micro.",'ko');
     if(ev.midi!=null&&mic.det.st.stable>=2){$('micNote').textContent=micName(ev.midi);$('micCents').textContent=Math.abs(ev.cents)<6?'juste':`${ev.cents>0?'+':'−'}${Math.round(Math.abs(ev.cents))} cents`}
     if(micCalib)return micCalStep(ev);
     return;
@@ -1382,7 +1395,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='22';
+const APP_VERSION='23';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
