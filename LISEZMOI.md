@@ -72,6 +72,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   Trois sons au choix : 🪵 Bois (wood-block), 🔔 Mécanique (tic d'un métronome à balancier, clochette au premier
   temps) et 📟 Bip (électronique).
   Réglages mémorisés par profil ; le jeu en cours est mis en pause pendant que la fenêtre est ouverte.
+  Tant que le métronome joue, l'écran ne se met pas en veille (API Wake Lock ; à défaut, petite vidéo muette en boucle).
 - **Arcade** (carte 🎮 sur l'accueil ; remplace l'ancien mode Chrono depuis la version 16) :
   - *Pluie de notes* (Noms et Clavier) : les notes arrivent de la droite et il faut les nommer ou les jouer avant
     qu'elles touchent la clé. 3 vies, une vague plus rapide toutes les 10 notes, une vie bonus toutes les 25 notes,
