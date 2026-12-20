@@ -146,7 +146,15 @@ button.row:active,button.row:hover{background:var(--card)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:4px 14px 10px}
 .seg button{border:0;background:none;font-weight:600;min-height:38px;color:var(--soft);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
-.seg.small{margin:0 0 10px;grid-template-columns:1fr 1fr}
+.seg.small{margin:0 0 10px;grid-template-columns:1fr 1fr 1fr}
+.test{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.test button{font-weight:600}.test small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.arc h3{display:flex;justify-content:space-between;gap:10px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.games:empty{display:none}
+.games .card{display:flex;flex-direction:column}.games .btns{margin-top:auto;padding-top:8px}.games h3{font-size:17px;flex-wrap:nowrap;white-space:nowrap}.games p{font-size:14px}
+#dots .hearts{font-size:18px;letter-spacing:2px;flex:none}
+#stage.hurt{animation:hurt .35s}
+@keyframes hurt{30%{box-shadow:inset 0 0 0 4px var(--bad)}}
 .rk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rk li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:var(--card)}
 .rk li.me{box-shadow:inset 0 0 0 2px var(--acc)}
@@ -500,7 +508,7 @@ function renderAnswers(){
     $('hintTxt').textContent="Clavier d'ordinateur : touches 1 à 7 (1 = Do … 7 = Si). « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.";
     return;
   }
-  const L=LV(),lab=L.lab;
+  const L=arc?{lab:'do'}:LV(),lab=L.lab;
   if(L.kb!=null){
     const lo=L.kb,whites=Array.from({length:14},(_,i)=>lo+i),bw=(100/14*.62).toFixed(3);
     const wl=d=>lab==='do'&&d%7===0||lab==='mid'&&d===28?'Do'+octFR(d):'';
@@ -720,21 +728,21 @@ function renderDots(){
   if(!run)return;
   const n=run.res.length;
   $('dots').innerHTML=Array.from({length:run.n},(_,i)=>`<i class="${i<n?(run.res[i][0]?'ok':'ko'):i===n?'cur':''}"></i>`).join('');
-  $('runT').textContent=(run.kind==='rev'?'Révision':run.kind==='defi'?'Défi':STEPSf()[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
+  $('runT').textContent=(run.kind==='rev'?'Révision':run.kind==='defi'?'Défi':run.test?'Test':STEPSf()[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
 }
 function setView(){
-  const play=!!(run||race);
+  const play=!!(run||race||arc);
   $('home').hidden=play;['stage','fb','answers','hintTxt'].forEach(i=>$(i).hidden=!play);
-  $('runbar').hidden=!run;
-  $('raceBtn').hidden=!!run||rhy();
-  $('hintBtn').hidden=theo()||melo()||rhy()||run?.kind==='bil'||run?.kind==='defi';
-  $('tabs').hidden=run?.kind==='defi';
+  $('runbar').hidden=!(run||arc);if(arc)arcBar();
+  $('raceBtn').hidden=!!run||!!arc||rhy();
+  $('hintBtn').hidden=!!arc||theo()||melo()||rhy()||run?.kind==='bil'||run?.kind==='defi';
+  $('tabs').hidden=run?.kind==='defi'||!!arc;
 }
 function stepOf(){const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0;return Math.min(ex,3)}
-function startStep(k){
-  const lv=T().lv;lastRes=null;
+function startStep(k,test){
+  const lv=T().lv;lastRes=null;arcStop();
   if(k===3){hint=false;$('hintBtn').setAttribute('aria-pressed','false')}
-  run={kind:k===3?'bil':'ex',k,lv,n:k===3?BILN():EXN(),res:[],pts0:S.pts};
+  run={kind:k===3?'bil':'ex',k,lv,n:k===3?BILN():EXN(),res:[],pts0:S.pts,test:!!test};
   combo=0;last=null;begin();
 }
 function startReview(lv){
@@ -758,6 +766,7 @@ function endRun(){
     const n=starsOf(ok,med,lim),prev=tr.stars[r.lv]||0;res.stars=n;res.pass=n>0;res.lim=lim;
     const b=tr.bil[r.lv];if(!b||ok>b.ok||(ok===b.ok&&med<b.med))tr.bil[r.lv]={ok,med};
     if(n>prev){tr.stars[r.lv]=n;S.pts+=100*(n-prev);res.bonus=100*(n-prev);res.newStars=true}
+    res.test=r.test;if(n>0)tr.ex[r.lv]=Math.max(tr.ex[r.lv]||0,3); // bilan réussi : les exercices sont acquis
     if(n>0&&tr.open===r.lv+1&&tr.open<LVS().length){tr.open++;res.opened=tr.open}
   }else if(r.kind==='defi'){
     const d=S.defi=S.defi||{day:'',streak:0,best:0};res.pass=true;
@@ -780,7 +789,11 @@ const stepDesc=k=>{
 function resHTML(r){
   const L=LVS()[r.lv],med=r.n?fr(r.med):'–';
   let h=`<div class="card res${r.pass?'':' ko'}">`;
-  if(r.kind==='defi'){
+  if(r.kind==='arc'){
+    h+=`<h3>${r.rec&&r.prev?'🏆 Nouveau record !':r.rec?'🎮 Premier record !':'🎮 Partie terminée'}</h3><div class="big">${fmt(r.score)} pts</div><p>Vague ${r.wave} · ${r.hits} note${r.hits>1?'s':''} juste${r.hits>1?'s':''}${r.quit?' · partie arrêtée':''}</p>`+
+      `<p class="muted">${r.prev&&!r.rec?`Record à battre : ${fmt(r.prev)} pts.`:r.prev?`Ancien record : ${fmt(r.prev)} pts.`:'Les points de la partie s’ajoutent à votre total.'}</p>`+
+      `<div class="btns"><button class="go" data-act="arc">Rejouer</button><button data-act="home">Retour</button></div>`;
+  }else if(r.kind==='defi'){
     h+=`<h3>Défi du jour · terminé</h3><div class="big">${r.ok}/${r.n}</div><p>+${r.gain} pts${r.first?`, dont ${r.bonus} de bonus`:''}</p>`+
       `<p class="streak">${r.first?`🔥 ${r.streak} jour${r.streak>1?'s':''} d'affilée`:'Défi déjà relevé aujourd’hui : pas de bonus cette fois.'}</p><p class="muted">Un nouveau défi vous attend demain${r.first?' : revenez pour prolonger la série':''}.</p>`+
       `<div class="btns"><button class="go" data-act="home">Continuer</button></div>`;
@@ -793,11 +806,11 @@ function resHTML(r){
     if(!r.pass)h+=`<p class="muted">${r.ok<EXOK()?`Il faut ${EXOK()} ${GOOD()} sur ${EXN()}.`:`Le score est bon ; il faut ${limTxt(r.lim)}.`} Les notions ratées reviendront plus souvent.</p>`;
     h+=`<div class="btns">${r.pass?`<button class="go" data-act="step" data-k="${Math.min(r.k+1,3)}">${r.k===2?'Passer au bilan':'Exercice suivant'}</button><button data-act="step" data-k="${r.k}">Refaire</button>`:`<button class="go" data-act="step" data-k="${r.k}">Recommencer</button><button data-act="lesson">Revoir la leçon</button>`}</div>`;
   }else{
-    h+=`<h3>Bilan · ${r.pass?'niveau validé':'pas encore validé'}</h3><div class="big">${r.pass?starHTML(r.stars):''} ${r.ok}/${r.n}</div><p>${r.n?medTxt(r.med):''} · +${r.gain} pts${r.newStars?' · nouvelle étoile':''}</p>`;
+    h+=`<h3>${r.test?'Test de passage':'Bilan'} · ${r.pass?'niveau validé':'pas encore validé'}</h3><div class="big">${r.pass?starHTML(r.stars):''} ${r.ok}/${r.n}</div><p>${r.n?medTxt(r.med):''} · +${r.gain} pts${r.newStars?' · nouvelle étoile':''}</p>`;
     if(r.opened)h+=`<p>Le niveau ${r.opened} est ouvert. Ce niveau-ci reviendra en révision quand il commencera à s'effacer de la mémoire.</p>`;
-    if(!r.pass)h+=`<p class="muted">${r.ok<ONE()?`Il faut ${ONE()} ${GOOD()} sur ${BILN()}.`:`Le score est bon ; il faut ${limTxt(r.lim)}.`} Refaites un exercice pour vous entraîner, ou retentez le bilan.</p>`;
+    if(!r.pass)h+=`<p class="muted">${r.ok<ONE()?`Il faut ${ONE()} ${GOOD()} sur ${BILN()}.`:`Le score est bon ; il faut ${limTxt(r.lim)}.`} ${r.test?'Faites les exercices pour vous entraîner, ou retentez le test.':'Refaites un exercice pour vous entraîner, ou retentez le bilan.'}</p>`;
     const nx=r.lv+1<LVS().length&&T().open>r.lv+1;
-    h+=`<div class="btns">${r.pass&&nx?`<button class="go" data-act="next">Niveau suivant</button><button data-act="step" data-k="3">Refaire le bilan</button>`:`<button class="go" data-act="step" data-k="3">${r.pass?'Refaire le bilan':'Retenter le bilan'}</button><button data-act="step" data-k="1">S'entraîner</button>`}</div>`;
+    h+=`<div class="btns">${r.pass&&nx?`<button class="go" data-act="next">Niveau suivant</button><button data-act="step" data-k="3">Refaire le bilan</button>`:(r.test&&!r.pass?`<button class="go" data-act="step" data-k="${stepOf()}">S'entraîner</button><button data-act="test">Retenter le test</button>`:`<button class="go" data-act="step" data-k="3">${r.pass?'Refaire le bilan':'Retenter le bilan'}</button><button data-act="step" data-k="${Math.min(stepOf(),2)}">S'entraîner</button>`)}</div>`;
   }
   return h+'</div>';
 }
@@ -823,6 +836,8 @@ const BADGES=[
   {id:'d7',i:'🔥',t:'Une semaine pile',d:'Défi du jour 7 jours d’affilée',n:7,v:d=>d.defi?.best||0},
   {id:'d30',i:'👑',t:'Un mois entier',d:'Défi du jour 30 jours d’affilée',n:30,v:d=>d.defi?.best||0},
   {id:'d100',i:'💯',t:'Défi parfait',d:'Réussir un défi du jour à 10/10',n:1,v:d=>d.defiPerfect||0},
+  {id:'arc1',i:'🎮',t:'Joueur d’arcade',d:'300 points en une partie d’arcade',n:300,v:d=>Math.max(0,...Object.values(d.arcade||{}))},
+  {id:'arc2',i:'🕹️',t:'Champion d’arcade',d:'1 500 points en une partie d’arcade',n:1500,v:d=>Math.max(0,...Object.values(d.arcade||{}))},
   {id:'p1k',i:'🪙',t:'Mille points',d:'Atteindre 1 000 points',n:1000,v:d=>d.pts||0},
   {id:'p10k',i:'💰',t:'Trésor',d:'Atteindre 10 000 points',n:10000,v:d=>d.pts||0}
 ];
@@ -841,12 +856,13 @@ const plays=d=>!d.tester;
 function rankHTML(){
   const rows=P.list.map(p=>{const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
     const wk=d.week?.id===weekId()?Math.max(0,(d.pts||0)-d.week.start):0;
-    return{p,d,score:rankPer==='week'?wk:(d.pts||0),stars:starsSum(d),badges:BADGES.filter(b=>d.badges?.[b.id]||b.v(d)>=b.n).length,streak:d.defi&&(d.defi.day===today()||d.defi.day===yday())?d.defi.streak:0}});
+    return{p,d,score:rankPer==='week'?wk:rankPer==='arc'?Math.max(0,...Object.values(d.arcade||{})):(d.pts||0),stars:starsSum(d),badges:BADGES.filter(b=>d.badges?.[b.id]||b.v(d)>=b.n).length,streak:d.defi&&(d.defi.day===today()||d.defi.day===yday())?d.defi.streak:0}});
   const ranked=rows.filter(r=>plays(r.d)).sort((a,b)=>b.score-a.score||b.stars-a.stars),out=rows.filter(r=>!plays(r.d));
   let pos=0,prev=null;
   const li=(r,rank)=>`<li class="${r.p.id===P.cur?'me':''}"><span class="pos">${rank==null||!r.score?'–':rank<=3?['🥇','🥈','🥉'][rank-1]:rank}</span>${av(r.p)}<span class="nm">${esc(r.p.name)}<small>★ ${r.stars} · 🏅 ${r.badges}${r.streak?` · 🔥 ${r.streak}`:''}</small></span><b>${fmt(r.score)} pts</b></li>`;
-  let h=`<div class="seg small" id="rankPer"><button data-p="week" aria-pressed="${rankPer==='week'}">Cette semaine</button><button data-p="all" aria-pressed="${rankPer==='all'}">Depuis le début</button></div>`;
+  let h=`<div class="seg small" id="rankPer"><button data-p="week" aria-pressed="${rankPer==='week'}">Cette semaine</button><button data-p="all" aria-pressed="${rankPer==='all'}">Depuis le début</button><button data-p="arc" aria-pressed="${rankPer==='arc'}">Arcade</button></div>`;
   h+=`<ol class="rk">${ranked.map((r,i)=>{if(r.score!==prev){pos=i+1;prev=r.score}return li(r,pos)}).join('')}</ol>`;
+  if(rankPer==='arc')h+=`<p class="muted">Meilleur score en arcade « Pluie de notes », tous parcours confondus.</p>`;
   if(rankPer==='week')h+=`<p class="muted">Points gagnés depuis lundi. Le classement de la semaine repart à zéro chaque lundi.</p>`;
   if(out.length)h+=`<p class="muted" style="margin-top:14px">Hors classement (super testeur) :</p><ol class="rk">${out.map(r=>li(r,null)).join('')}</ol>`;
   if(ranked.length<2)h+=`<p class="muted" style="margin-top:12px">Pour un classement familial, ajoutez un profil par personne : touchez le prénom en haut à droite, puis « Nouveau profil ». Tout reste sur ce téléphone.</p>`;
@@ -869,6 +885,105 @@ $('rankDlg').addEventListener('cancel',e=>{e.preventDefault();rankClose()});
 $('rankDlg').addEventListener('click',e=>{if(e.target===$('rankDlg'))rankClose()});
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankView=b.dataset.v;renderRank()}});
 $('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer button');if(b){rankPer=b.dataset.p;renderRank()}});
+// ---- Arcade « Pluie de notes » : les notes arrivent de la droite, il faut les nommer avant la clé ----
+const ARC_TR=['noms','clavier'];
+let arc=null;
+function arcPool(){const tr=T(),set=new Set();LVS().forEach((l,i)=>{if(i<tr.open&&l.kb==null&&l.r)notesOf(l).forEach(k=>set.add(k))});return[...set]}
+function arcCard(){
+  const best=S.arcade?.[S.track]||0;
+  return`<div class="card arc"><h3><span>🎮 Arcade</span><span class="streak">${best?'🏆 '+fmt(best):''}</span></h3><p class="muted">Pluie de notes : ${piano()?'jouez':'nommez'}-les avant la clé. 3 vies.</p><div class="btns"><button class="go" data-act="arc">Jouer</button></div></div>`;
+}
+function arcStart(){
+  stopRace();rhyStop();run=null;lastRes=null;cancelAnimationFrame(raf);arcStop();
+  const pool=arcPool(),clefs=['G','F'].filter(c=>pool.some(k=>k[0]===c));
+  arc={pool,clefs,notes:[],lives:3,score:0,hits:0,wave:1,speed:46,gap:80,t:performance.now(),start:performance.now()+2400,last:null};
+  combo=0;renderAnswers();$('hintTxt').textContent=piano()?"Touchez la touche de la note la plus à gauche (celle avec le repère), avant qu'elle atteigne la clé. Clavier d'ordinateur : touches 1 à 7.":"Nommez la note la plus à gauche (celle avec le repère), avant qu'elle atteigne la clé. Clavier d'ordinateur : touches 1 à 7.";
+  $('fb').className='';$('q').textContent='';setView();applyRotate();render();scrollTo({top:0,behavior:'smooth'});
+  arc.raf=requestAnimationFrame(arcLoop);
+}
+function arcStop(){if(arc){cancelAnimationFrame(arc.raf);arc=null}}
+function arcBar(){$('runT').textContent=`Vague ${arc.wave} · ${fmt(arc.score)} pts`;$('dots').innerHTML=`<span class="hearts" aria-label="${arc.lives} vie${arc.lives>1?'s':''}">${'❤️'.repeat(Math.max(0,arc.lives))}${'🤍'.repeat(Math.max(0,3-arc.lives))}</span>`}
+function arcSay(t,c){$('fb').className=c||'';$('fb').textContent=t}
+function arcSpawn(){let k,g=0;do k=arc.pool[Math.floor(Math.random()*arc.pool.length)];while(k===arc.last&&arc.pool.length>1&&++g<10);arc.last=k;return{k,x:378,gold:arc.hits>3&&Math.random()<.08}}
+function arcLoop(){
+  if(!arc)return;
+  const now=performance.now();let dt=(now-arc.t)/1000;arc.t=now;
+  if(paused||document.hidden||dt>.25||arc.over)dt=0;
+  if(now<arc.start){const c=Math.ceil((arc.start-now)/800);arcSay(c>0?`Prêt ? ${c}…`:'')}
+  else{
+    if(arc.started!==true){arc.started=true;arcSay('C’est parti !','ok');setTimeout(()=>{if(arc&&$('fb').textContent==='C’est parti !')arcSay('')},900)}
+    const live=arc.notes.filter(n=>!n.dead),lastX=live.length?live[live.length-1].x:-1e9;
+    if(!arc.over&&(!live.length||lastX<378-arc.gap))arc.notes.push(arcSpawn());
+    arc.notes.forEach(n=>{if(!n.dead)n.x-=arc.speed*dt});
+    const tg=arc.notes.find(n=>!n.dead);
+    if(tg&&tg.x<=80)arcMiss(tg,'Trop tard ! C’était '+NAMES[pk(tg.k).d%7]);
+    if(!arc)return;
+    arc.notes=arc.notes.filter(n=>!n.dead||now-n.dead<500);
+  }
+  arcDraw(now);arc.raf=requestAnimationFrame(arcLoop);
+}
+function arcAnswer(i,el){
+  if(!arc||arc.over||paused||performance.now()<arc.start)return;
+  const n=arc.notes.find(x=>!x.dead);if(!n)return;
+  const p=pk(n.k),good=p.d%7,ok=i===good;
+  if(ok){
+    play(midiOf(p.d));combo++;S.maxCombo=Math.max(S.maxCombo||0,combo);
+    const mult=combo>=20?4:combo>=10?3:combo>=5?2:1,g=10*mult*(n.gold?3:1);
+    arc.score+=g;arc.hits++;n.dead=performance.now();n.ok=true;n.gain=g;
+    el?.classList.add('ok');setTimeout(()=>el?.classList.remove('ok'),180);
+    if(n.gold)arcSay(`Note dorée ! +${g}`,'ok');
+    if(arc.hits%10===0){arc.wave++;arc.speed*=1.13;arc.gap=Math.max(54,arc.gap*.94);arcSay(`Vague ${arc.wave} !`,'ok')}
+    if(arc.hits%25===0&&arc.lives<5){arc.lives++;arcSay('+1 vie ❤️','ok')}
+    $('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop');
+  }else{
+    if(i>=0&&piano())play(midiOf(Math.floor(p.d/7)*7+i));
+    el?.classList.add('ko');setTimeout(()=>el?.classList.remove('ko'),300);
+    const g=$('answers').querySelector(`[data-i="${good}"]`);g?.classList.add('ok');setTimeout(()=>g?.classList.remove('ok'),450);
+    arcMiss(n,'C’était '+NAMES[good]);
+  }
+  if(arc)arcBar();
+}
+function arcMiss(n,t){
+  if(arc.over)return;
+  n.dead=performance.now();n.ok=false;arc.lives--;combo=0;arcSay(t,'ko');
+  $('stage').classList.remove('hurt');void $('stage').offsetWidth;$('stage').classList.add('hurt');
+  arcBar();if(arc.lives<=0){arc.over=true;setTimeout(()=>arcEnd(false),700)}
+}
+function arcEnd(quit){
+  if(!arc)return;
+  const a=arc;cancelAnimationFrame(a.raf);arc=null;
+  S.arcade=S.arcade||{};const prev=S.arcade[S.track]||0,rec=a.score>prev;
+  if(rec)S.arcade[S.track]=a.score;
+  S.pts+=a.score;
+  lastRes={kind:'arc',pass:true,track:S.track,score:a.score,prev,rec:rec&&a.score>0,wave:a.wave,hits:a.hits,quit};
+  combo=0;$('fb').textContent='';save();renderAnswers();setView();applyRotate();render();scrollTo({top:0,behavior:'smooth'});
+}
+function arcDraw(now){
+  const two=arc.clefs.length>1,off={G:0,F:two?150:0},base={G:30,F:18},ink='currentColor';
+  const Yc=(c,q)=>140+off[c]-q*8;
+  let s='';
+  arc.clefs.forEach(c=>{
+    for(let i=0;i<5;i++)s+=`<line x1="14" x2="370" y1="${Yc(c,i*2)}" y2="${Yc(c,i*2)}" stroke="${ink}" stroke-width="1.6"/>`;
+    s+=c=='G'?`<text x="22" y="${Yc(c,2)+15}" font-family="'Noto Music'" font-size="64" fill="${ink}">\u{1D11E}</text>`:`<text x="24" y="${Yc(c,6)+40}" font-family="'Noto Music'" font-size="64" fill="${ink}">\u{1D122}</text>`;
+  });
+  const top=Yc(arc.clefs[0],8)-20,bot=Yc(arc.clefs[arc.clefs.length-1],0)+20;
+  s+=`<line x1="80" x2="80" y1="${top}" y2="${bot}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>`;
+  const tg=arc.notes.find(n=>!n.dead);
+  arc.notes.forEach(n=>{
+    const p=pk(n.k),c=p.c,q=p.d-base[c],X=n.x;let y=Yc(c,q),op=1,col=n.gold?'#e0a000':ink;
+    if(n.dead){const f=(now-n.dead)/500;op=Math.max(0,1-f);col=n.ok?'var(--acc)':'var(--bad)';if(n.ok)y-=f*30}
+    let o='';
+    for(let l=-2;l>=q;l-=2)o+=`<line x1="${X-17}" x2="${X+17}" y1="${Yc(c,l)}" y2="${Yc(c,l)}" stroke="${ink}" stroke-width="1.6"/>`;
+    for(let l=10;l<=q;l+=2)o+=`<line x1="${X-17}" x2="${X+17}" y1="${Yc(c,l)}" y2="${Yc(c,l)}" stroke="${ink}" stroke-width="1.6"/>`;
+    const up=q<4,sx=up?X+9:X-9;
+    if(n===tg)o+=`<circle cx="${X}" cy="${y}" r="17" fill="var(--acc)" opacity=".18"/>`;
+    o+=`<ellipse cx="${X}" cy="${y}" rx="10" ry="7" transform="rotate(-22 ${X} ${y})" fill="${col}"/><line x1="${sx}" x2="${sx}" y1="${y+(up?-2:2)}" y2="${y+(up?-52:52)}" stroke="${col}" stroke-width="2"/>`;
+    if(n.gold&&!n.dead)o+=`<text x="${X}" y="${y+(up?24:-16)}" text-anchor="middle" font-size="13" font-weight="800" fill="#e0a000">×3</text>`;
+    if(n.dead&&n.ok)o+=`<text x="${X}" y="${y-22}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--acc)">+${n.gain}</text>`;
+    s+=`<g opacity="${op}">${o}</g>`;
+  });
+  $('staff').setAttribute('viewBox',two?'0 20 380 304':'0 16 380 184');$('staff').innerHTML=s;$('staff').setAttribute('aria-label','Arcade : notes en approche');
+}
 // ---- Défi du jour : 10 questions de tous les parcours, les mêmes toute la journée ----
 const yday=()=>{const d=new Date(Date.now()-DAY),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const streakNow=()=>{const d=S.defi;return d&&(d.day===today()||d.day===yday())?d.streak:0};
@@ -897,15 +1012,14 @@ function startDefi(){
 }
 function defiCard(){
   const d=S.defi,done=d?.day===today(),sk=streakNow();
-  return`<div class="card defi"><h3><span>Défi du jour${done?' ✓':''}</span><span class="streak" title="Jours d'affilée">🔥 ${sk}</span></h3>`+
-    `<p class="muted">${done?`Relevé aujourd’hui : ${d.score}/10. Revenez demain pour ${sk?'prolonger la série':'un nouveau défi'}.`:'10 questions variées (noms, clavier, théorie, une mélodie et un rythme), avec en priorité les notions à revoir. Bonus de points, plus élevé chaque jour d’affilée.'}`+
-    `${d?.best?` Record : ${d.best} jour${d.best>1?'s':''}.`:''}</p><div class="btns"><button class="${done?'':'go'}" data-act="defi">${done?'Rejouer (sans bonus)':'Relever le défi'}</button></div></div>`;
+  return`<div class="card defi"><h3><span>🎯 Défi${done?' ✓':''}</span><span class="streak" title="Jours d'affilée">🔥 ${sk}</span></h3>`+
+    `<p class="muted">${done?`Relevé : ${d.score}/10. Revenez demain${sk?' pour la série':''}.`:'10 questions de tous les parcours. Bonus chaque jour d’affilée.'}</p><div class="btns"><button class="${done?'':'go'}" data-act="defi">${done?'Rejouer':'Relever'}</button></div></div>`;
 }
 function renderHome(){
   const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0,cs=sel??stepOf();
   const RR=lastRes&&lastRes.track===S.track?lastRes:null,stepRes=RR&&(RR.kind==='ex'||RR.kind==='bil')&&RR.lv===lv;
-  let h=RR&&(stepRes||RR.kind==='rev'||RR.kind==='defi')?resHTML(RR):'';
-  if(RR?.kind!=='defi')h+=defiCard();
+  let h=RR&&(stepRes||RR.kind==='rev'||RR.kind==='defi'||RR.kind==='arc')?resHTML(RR):'';
+  h+=`<div class="games">${RR?.kind!=='defi'?defiCard():''}${ARC_TR.includes(S.track)&&RR?.kind!=='arc'?arcCard():''}</div>`;
   const steps=STEPSf().map((x,k)=>{const done=k<3?ex>k:st>0,open=k<=ex;
     return`<li class="${done?'done':''}${k===cs?' sel':''}"><button data-act="pick" data-k="${k}" ${open?'':'disabled'} aria-label="${x.t}, ${x.s}${done?', réussi':open?'':', verrouillé'}"><span class="c">${done?(k===3?'★':'✓'):open?(k===3?'B':k+1):'🔒︎'}</span><span>${x.t}<br>${x.s}</span></button></li>`}).join('');
   if(!stepRes){
@@ -913,7 +1027,8 @@ function renderHome(){
     h+=`<div class="card"><ol class="path">${steps}</ol></div><div class="card"><h3>${STEPSf()[cs].t} · ${STEPSf()[cs].s}${done?' ✓':''}</h3><p>${stepDesc(cs)}</p>`+
       (cs===3&&tr.bil[lv]?`<p class="muted">Meilleur bilan : ${tr.bil[lv].ok}/${BILN()}, ${medTxt(tr.bil[lv].med).toLowerCase()}.</p>`:'')+
       `<div class="btns"><button class="go" data-act="step" data-k="${cs}">${done?'Refaire':'Commencer'}</button>`+
-      (st>0&&lv+1<LVS().length&&tr.open>lv+1?`<button data-act="next">Niveau suivant</button>`:'')+`</div></div>`;
+      (st>0&&lv+1<LVS().length&&tr.open>lv+1?`<button data-act="next">Niveau suivant</button>`:'')+`</div>`+
+      (st===0&&ex<3?`<div class="test"><button data-act="test">⚡ Je connais déjà : test de passage</button><small>Le bilan directement (${QN(BILN())}). Réussi, il valide le niveau et ouvre le suivant.</small></div>`:'')+`</div>`;
   }else h+=`<div class="card"><ol class="path">${steps}</ol></div>`;
   const due=dueLevels(S.track);
   if(due.length)h+=`<div class="card"><h3>Révisions conseillées</h3><p class="muted">Ces niveaux validés commencent à s'effacer de la mémoire : quelques questions suffisent pour les raffermir.</p><div class="revs">${due.slice(0,4).map(d=>`<button data-act="rev" data-lv="${d.lv}"><span>Niveau ${d.lv+1} · ${esc(LVS()[d.lv].t)}<br><small>${d.due} notion${d.due>1?'s':''} à revoir · mémoire estimée ${Math.round(d.r*100)} %</small></span><span aria-hidden="true">›</span></button>`).join('')}</div><button class="lessonLink" data-act="info">La courbe de l'oubli : comment ça marche ?</button></div>`;
@@ -923,6 +1038,7 @@ function render(){
   const tr=T(),L=LV(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0;
   document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tr===S.track);b.innerHTML=TN[b.dataset.tr]+(b.dataset.tr!=='melodies'&&dueLevels(b.dataset.tr).length?'<i title="Révision conseillée"></i>':'')});
   $('lvname').innerHTML=(run?.kind==='defi'?`Défi du jour · ${TN[S.track]}<small>Niveau ${vlv()+1} · ${L.t}</small>`:(run?.kind==='rev'?`Révision · niveau ${vlv()+1} · ${L.t}`:`Niveau ${lv+1} · ${L.t}`)+`<small>${L.s}</small>`)+(lessonOf()&&!run?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
+  if(arc)$('lvname').innerHTML=`Arcade · Pluie de notes<small>${TN[S.track]} · notes des niveaux débloqués</small>`;
   $('pts').textContent=fmt(S.pts);
   const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;
   $('combo').hidden=combo<2;$('combo').textContent=`Combo ${combo}`+(mult>1?` · ×${mult}`:'');
@@ -946,11 +1062,11 @@ function render(){
 
 // ---- Rotation : les niveaux à deux octaves se jouent en paysage sur téléphone ----
 const portraitMQ=matchMedia('(orientation: portrait) and (max-width: 600px)');
-const needRotate=()=>LV().kb!=null&&portraitMQ.matches;
+const needRotate=()=>!arc&&LV().kb!=null&&portraitMQ.matches;
 function applyRotate(){
   const r=needRotate(),was=document.body.classList.contains('rot');
   document.body.classList.toggle('rot',r);
-  document.body.classList.toggle('two',LV().kb!=null);
+  document.body.classList.toggle('two',!arc&&LV().kb!=null);
   if(r&&!was){stopRace();cancelAnimationFrame(raf);rotPaused=true;$('timer').style.width='0'}
   if(!r&&rotPaused){rotPaused=false;if(!paused)next()}
   if(!run&&!race)renderHome();
@@ -1044,13 +1160,14 @@ $('raceDlg').addEventListener('click',e=>{if(e.target===$('raceDlg'))raceClose()
 
 // ---- Commandes ----
 $('answers').addEventListener('click',e=>{
+  if(arc){const b=e.target.closest('button');if(!b)return;if(b.dataset.s)arcAnswer(-2,b);else if(b.dataset.i)arcAnswer(+b.dataset.i,b);return}
   if(rhy())return;
   const b=e.target.closest('button');if(!b)return;
   if(melo()){if(b.dataset.s)meloKey(-2,b,+b.dataset.s);else if(b.dataset.i)meloKey(+b.dataset.i,b);return}
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
-addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||race)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
-const changeLevel=()=>{rhyStop();rq=null;stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
+addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||race)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(arc&&k>=1&&k<=7){e.preventDefault();arcAnswer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`));return}if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
+const changeLevel=()=>{arcStop();rhyStop();rq=null;stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
   if(a==='pick'){sel=k;lastRes=null;renderHome()}
@@ -1061,8 +1178,10 @@ $('home').addEventListener('click',e=>{
   else if(a==='rev')startReview(+b.dataset.lv);
   else if(a==='info')openInfo();
   else if(a==='defi')startDefi();
+  else if(a==='test')startStep(3,true);
+  else if(a==='arc')arcStart();
 });
-$('quit').addEventListener('click',()=>{rhyStop();rq=null;if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
+$('quit').addEventListener('click',()=>{if(arc){arcEnd(true);return}rhyStop();rq=null;if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
 $('revAside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.track!==b.dataset.rk){S.track=b.dataset.rk;changeLevel()}startReview(+b.dataset.lv)});
 $('memInfo2').addEventListener('click',openInfo);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!run&&!race&&!document.querySelector('dialog[open]')&&e.target===document.body){const g=$('home').querySelector('.go');if(g){e.preventDefault();g.click()}}});
@@ -1076,7 +1195,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='14';
+const APP_VERSION='15';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;

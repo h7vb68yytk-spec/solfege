@@ -52,12 +52,18 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 - **Défi du jour** : 10 questions de tous les parcours (dont une mélodie), les mêmes toute la journée,
   avec en priorité les notions à revoir. Le premier essai du jour rapporte un bonus (100 points, +10 par jour
   d'affilée, jusqu'à +100) et prolonge la série 🔥 ; un jour sans défi remet la série à zéro.
-- **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 21 badges (premiers pas, niveaux validés, étoiles,
+- **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 23 badges (premiers pas, niveaux validés, étoiles,
   parcours terminés, combos, chrono, révisions, séries de défis, points). Un message s'affiche quand on en gagne un ;
   les badges pas encore obtenus montrent leur progression.
 - **Classement familial** (bouton 🏆, onglet « Classement familial ») : les profils du téléphone classés par points,
   « cette semaine » (depuis lundi) ou « depuis le début », avec étoiles, badges et série en cours.
   Les profils super testeur sont hors classement. Tout reste sur le téléphone.
+- **Test de passage** : sur un niveau pas encore validé, « Je connais déjà : test de passage » lance directement
+  le bilan. Réussi, il valide le niveau (exercices compris) et ouvre le suivant ; raté, rien n'est perdu.
+- **Arcade « Pluie de notes »** (parcours Noms et Clavier) : les notes arrivent de la droite et il faut les nommer
+  ou les jouer avant qu'elles touchent la clé. 3 vies, une vague plus rapide toutes les 10 notes, une vie bonus
+  toutes les 25 notes, notes dorées à ×3. Notes de tous les niveaux débloqués (les deux clés si la clé de fa est
+  débloquée). Record par profil, visible dans le classement familial (onglet « Arcade »).
 - **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
 
 ## Mise en ligne avec GitHub Pages (une seule fois)
