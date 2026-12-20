@@ -40,10 +40,11 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 
 ## Mettre à jour l'application
 
-1. Remplacez le ou les fichiers modifiés dans le dépôt GitHub (**Add file**, puis **Upload files**).
-2. Dans `sw.js`, augmentez le numéro de version : `solfege-v1` devient `solfege-v2`, et ainsi de suite.
-3. Sur le téléphone, la nouvelle version s'applique au deuxième lancement suivant :
-   le premier lancement la télécharge en arrière-plan.
+1. Remplacez le ou les fichiers modifiés dans le dépôt GitHub.
+2. Augmentez le numéro de version à deux endroits : `VERSION` dans `sw.js` (`solfege-v4` devient `solfege-v5`)
+   et `APP_VERSION` dans `index.html` (`'4'` devient `'5'`).
+3. Sur le téléphone, la nouvelle version s'affiche à l'ouverture suivante, s'il y a du réseau.
+   Le numéro de version est indiqué en bas de l'écran ; le bouton **Rechercher une mise à jour** force la vérification.
 
 ## Bon à savoir
 

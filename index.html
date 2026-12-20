@@ -134,6 +134,10 @@ dialog::backdrop{background:#000a}
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <p id="bkMsg" aria-live="polite" style="margin:8px 0 0;font-size:15px"></p>
   </section>
+  <section>
+    <p class="muted">Version <span id="ver"></span> · <button id="upd" style="min-height:36px;font-size:14px">Rechercher une mise à jour</button></p>
+    <p id="updMsg" class="muted" aria-live="polite"></p>
+  </section>
 </aside>
 </main>
 <script>
@@ -277,7 +281,17 @@ $('reset').addEventListener('click',e=>{
   if(!armed){armed=true;e.target.textContent='Cliquer encore pour confirmer';setTimeout(()=>{armed=false;e.target.textContent='Remettre la progression à zéro'},3000);return}
   S=fresh();save();armed=false;e.target.textContent='Remettre la progression à zéro';render();next();
 });
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ---- Mises à jour ----
+const APP_VERSION='4';
+let reg=null;
+if('serviceWorker' in navigator){
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  // Quand une nouvelle version prend le relais, on recharge une fois (sauf au tout premier lancement).
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{});
+  // L'application revient au premier plan : on vérifie s'il y a du neuf.
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg?.update().catch(()=>{})});
+}
 let editing=null,delArm=null;
 const curName=()=>P.list.find(p=>p.id===P.cur).name;
 function renderProfiles(){
@@ -377,6 +391,16 @@ $('bkFile').addEventListener('change',async()=>{
   }catch(e){unarm();msg('Ce fichier n\'est pas une sauvegarde valide de l\'application.','ko')}
 });
 try{navigator.storage?.persist?.()}catch(e){}
+$('ver').textContent=APP_VERSION;
+$('upd').addEventListener('click',async()=>{
+  $('updMsg').textContent='Recherche…';
+  try{
+    if(!navigator.onLine)throw new Error('hors ligne');
+    await reg?.update();
+    $('updMsg').textContent='Rechargement…';
+    setTimeout(()=>location.reload(),600); // la page est rechargée depuis le réseau
+  }catch(e){$('updMsg').textContent='Pas de connexion : réessayez avec du réseau.'}
+});
 bkInfo();
 render();renderProfiles();next();
 if(firstRun||P.list.length>1)openDlg();
