@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#15161a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -362,6 +363,7 @@ body.rot #piano{visibility:hidden}
     <p id="bkMsg" aria-live="polite" style="margin:8px 0 0;font-size:15px"></p>
   </section>
   <section>
+    <p class="muted" style="font-size:14px">© 2026 · Tous droits réservés. Usage personnel et familial.</p>
     <p class="muted">Version <span id="ver"></span> · <button id="upd" style="min-height:36px;font-size:14px">Rechercher une mise à jour</button></p>
     <p id="updMsg" class="muted" aria-live="polite"></p>
   </section>
@@ -1380,7 +1382,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='21';
+const APP_VERSION='22';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;

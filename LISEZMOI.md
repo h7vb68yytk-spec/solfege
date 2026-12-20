@@ -146,6 +146,14 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 - Sur iPhone, Safari peut effacer les données d'un site non ouvert depuis longtemps.
   Une application ajoutée à l'écran d'accueil n'est en principe pas concernée.
 
+## Droits
+
+© 2026 — Tous droits réservés. Ce dépôt est visible publiquement pour permettre l'hébergement sur GitHub Pages,
+mais aucune licence n'est accordée : le code, les textes et les illustrations ne peuvent être copiés, modifiés ni
+redistribués sans autorisation. Les polices restent sous leur propre licence (voir plus bas).
+
+Le site demande aux moteurs de recherche de ne pas l'indexer (balise `robots` : noindex, nofollow, noarchive).
+
 ## Confidentialité
 
 - Aucune donnée personnelle dans le code ni dans l'historique du dépôt : les commits sont signés
