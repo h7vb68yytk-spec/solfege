@@ -60,6 +60,10 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   Les profils super testeur sont hors classement. Tout reste sur le téléphone.
 - **Test de passage** : sur un niveau pas encore validé, « Je connais déjà : test de passage » lance directement
   le bilan. Réussi, il valide le niveau (exercices compris) et ouvre le suivant ; raté, rien n'est perdu.
+- **Métronome** (bouton en forme de métronome, en haut à côté de 🏆) : tempo de 30 à 220 à la noire (curseur,
+  boutons − et +, ou « Taper » : quelques appuis en rythme règlent la vitesse), mesures 2/4, 3/4, 4/4 et 6/8
+  (6 croches, appuis sur 1 et 4, tempo à la noire pointée), premier temps accentué, nom italien du tempo indicatif.
+  Réglages mémorisés par profil ; le jeu en cours est mis en pause pendant que la fenêtre est ouverte.
 - **Arcade** (carte 🎮 sur l'accueil ; remplace l'ancien mode Chrono depuis la version 16) :
   - *Pluie de notes* (Noms et Clavier) : les notes arrivent de la droite et il faut les nommer ou les jouer avant
     qu'elles touchent la clé. 3 vies, une vague plus rapide toutes les 10 notes, une vie bonus toutes les 25 notes,
