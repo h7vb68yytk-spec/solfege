@@ -45,6 +45,12 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 - **Défi du jour** : 10 questions de tous les parcours (dont une mélodie), les mêmes toute la journée,
   avec en priorité les notions à revoir. Le premier essai du jour rapporte un bonus (100 points, +10 par jour
   d'affilée, jusqu'à +100) et prolonge la série 🔥 ; un jour sans défi remet la série à zéro.
+- **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 20 badges (premiers pas, niveaux validés, étoiles,
+  parcours terminés, combos, chrono, révisions, séries de défis, points). Un message s'affiche quand on en gagne un ;
+  les badges pas encore obtenus montrent leur progression.
+- **Classement familial** (bouton 🏆, onglet « Classement familial ») : les profils du téléphone classés par points,
+  « cette semaine » (depuis lundi) ou « depuis le début », avec étoiles, badges et série en cours.
+  Les profils super testeur sont hors classement. Tout reste sur le téléphone.
 - **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
 
 ## Mise en ligne avec GitHub Pages (une seule fois)

@@ -127,6 +127,28 @@ button.row:active,button.row:hover{background:var(--card)}
 #choices button.ok{background:var(--acc);color:#fff;border-color:var(--acc)}
 #choices button.ko{background:var(--bad);color:#fff;border-color:var(--bad)}
 #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hb{display:flex;gap:8px;align-items:center}
+#trophy{background:#ffffff1a;border:0;border-radius:50%;width:44px;padding:0;font-size:21px;color:var(--bandInk)}
+#rankDlg{width:min(520px,100%)}
+#rankDlg .body{padding:0 14px 6px;max-height:min(66vh,620px);overflow:auto;-webkit-overflow-scrolling:touch}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:4px 14px 10px}
+.seg button{border:0;background:none;font-weight:600;min-height:38px;color:var(--soft);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.seg.small{margin:0 0 10px;grid-template-columns:1fr 1fr}
+.rk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rk li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:var(--card)}
+.rk li.me{box-shadow:inset 0 0 0 2px var(--acc)}
+.rk .pos{width:30px;text-align:center;font-size:22px;font-weight:800;color:var(--soft)}
+.rk b{font-size:18px;white-space:nowrap}
+.bdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bdg>div{background:var(--card);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center}
+.bdg .ic{font-size:30px;grid-row:span 4;line-height:1}
+.bdg b{font-size:15px;line-height:1.2}.bdg small{font-size:13px;color:var(--soft);line-height:1.25}
+.bdg .off .ic{filter:grayscale(1);opacity:.35}.bdg .off b{color:var(--soft)}
+.bdg .bar{height:6px;margin:3px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:calc(100% - 28px);text-align:center;box-shadow:0 6px 20px #0004}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:400px){header h1{font-size:21px}#who{padding-right:10px}}
 #tabs button{padding:0 4px}
 .defi h3{display:flex;justify-content:space-between;gap:10px}
 .streak{font-weight:600}
@@ -216,7 +238,7 @@ body.rot #piano{visibility:hidden}
 </style>
 </head>
 <body>
-<header><div><h1>Lecture de notes</h1><button id="who" title="Changer de profil">Profil</button><p style="flex-basis:100%">Lisez la note, nommez-la ou jouez-la, et apprenez la théorie. Chaque niveau maîtrisé rapporte des étoiles.</p></div></header>
+<header><div><h1>Lecture de notes</h1><span class="hb"><button id="trophy" title="Badges et classement familial" aria-label="Badges et classement familial">🏆</button><button id="who" title="Changer de profil">Profil</button></span><p style="flex-basis:100%">Lisez la note, nommez-la ou jouez-la, et apprenez la théorie. Chaque niveau maîtrisé rapporte des étoiles.</p></div></header>
 <main>
 <section>
   <div id="tabs" role="group" aria-label="Parcours"><button data-tr="noms">Noms</button><button data-tr="clavier">Clavier</button><button data-tr="theorie">Théorie</button><button data-tr="melodies">Mélodies</button></div>
@@ -242,6 +264,12 @@ body.rot #piano{visibility:hidden}
   <div class="body" id="lessonBody"></div>
   <div class="acts"><button id="lessonGo" class="go">J’ai compris, à moi de jouer</button></div>
 </dialog>
+<dialog id="rankDlg" aria-labelledby="rankT" tabindex="-1">
+  <div class="sh"><h2 id="rankT">Trophées</h2><button id="rankX" class="x" aria-label="Fermer">×</button></div>
+  <div class="seg" id="rankTabs" role="group" aria-label="Affichage"><button data-v="rank">Classement familial</button><button data-v="badges">Mes badges</button></div>
+  <div class="body" id="rankBody"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 <dialog id="raceDlg" aria-labelledby="raceT" tabindex="-1">
   <div class="sh"><h2 id="raceT">Contre-la-montre</h2><button id="raceX" class="x" aria-label="Fermer">×</button></div>
   <div id="raceBody"></div>
@@ -377,7 +405,12 @@ if(!P.list.some(p=>p.id===P.cur))P.cur=P.list[0].id;
 let S;
 const loadS=()=>{const d=load('solfege-p-'+P.cur);S=migrate(Object.assign({track:'noms',box:{},st:{},snd:true,pts:0},d&&typeof d==='object'?d:{}))};
 loadS();
-const save=()=>put('solfege-p-'+P.cur,S);
+// Semaine en cours (lundi) : sert au classement « cette semaine » (points gagnés depuis lundi)
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const weekId=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const rollWeek=()=>{if(S.week?.id!==weekId())S.week={id:weekId(),start:S.pts}};
+rollWeek();
+const save=()=>{rollWeek();checkBadges();put('solfege-p-'+P.cur,S)};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i);
 const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,vlv=()=>run?.lv??T().lv,LV=()=>LVS()[vlv()];
@@ -479,7 +512,7 @@ function meloKey(i,el,semi){
   if(i>=0)play(midiOf(Math.floor(n.d/7)*7+i));else if(i===-2)play(midiOf(n.d,semi));
   mel.times.push(Math.min(t,30));
   const k=mel.clef+n.d,st=S.st[k]=(S.st[k]||[0,0]);st[1]++;if(ok)st[0]++;
-  if(ok){combo++;const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=5*mult;$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop');
+  if(ok){combo++;S.maxCombo=Math.max(S.maxCombo||0,combo);const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=5*mult;$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop');
     mel.st[mel.i]='ok';el?.classList.add('ok');setTimeout(()=>el?.classList.remove('ok'),200);t0=performance.now()}
   else{combo=0;mel.err++;mel.st[mel.i]='ko';el?.classList.add('ko');const g=$('answers').querySelector(`[data-i="${good}"]`);g?.classList.add('ok');
     play(midiOf(n.d),i===-1?0:.3);busy=true;$('fb').className='ko';$('fb').textContent=(i===-1?'Temps écoulé — ':'')+`C'était ${NAMES[good]}`;
@@ -521,7 +554,7 @@ function answer(i,el,semi,m){
   const st=S.st[cur]=(S.st[cur]||[0,0]);st[1]++;if(ok)st[0]++;
   const b=S.box[cur]||1;S.box[cur]=!ok?1:(t<=lim&&!hint?Math.min(5,b+1):b);
   // Points et combo
-  if(ok){combo++;const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=10*mult+(t<=lim/2?5:0);$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop')}
+  if(ok){combo++;S.maxCombo=Math.max(S.maxCombo||0,combo);const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=10*mult+(t<=lim/2?5:0);$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop')}
   else combo=0;
   // Retour visuel et sonore
   const goodEl=$('answers').querySelector(exact?`[data-m="${target}"]`:`[data-i="${good}"]`);goodEl?.classList.add('ok');
@@ -618,9 +651,9 @@ function endRun(){
     const d=S.defi=S.defi||{day:'',streak:0,best:0};res.pass=true;
     if(d.day!==today()){d.streak=d.day===yday()?d.streak+1:1;d.day=today();d.best=Math.max(d.best||0,d.streak);d.score=ok;
       const b=100+10*Math.min(d.streak-1,10);S.pts+=b;res.bonus=b;res.first=true}
-    res.streak=d.streak;
+    res.streak=d.streak;if(ok===r.n)S.defiPerfect=(S.defiPerfect||0)+1;
   }else{
-    S.pts+=30;res.bonus=30;res.pass=true;
+    S.pts+=30;res.bonus=30;res.pass=true;S.revs=(S.revs||0)+1;
     const l=memList(S.track,r.lv);res.nextAt=l.length?Math.min(...l.map(x=>x.m.t+x.m.s*DAY)):0;
   }
   res.gain=S.pts-r.pts0;lastRes=res;sel=null;
@@ -656,6 +689,74 @@ function resHTML(r){
   }
   return h+'</div>';
 }
+// ---- Badges ----
+const starsSum=d=>Object.values(d.tr||{}).reduce((a,t)=>a+Object.values(t.stars||{}).reduce((x,y)=>x+(+y||0),0),0);
+const valid=(d,k)=>Object.values(d.tr?.[k]?.stars||{}).filter(x=>x>0).length;
+const allValid=d=>Object.keys(TRACKS).reduce((a,k)=>a+valid(d,k),0);
+const exSum=d=>Object.values(d.tr||{}).reduce((a,t)=>a+Object.values(t.ex||{}).reduce((x,y)=>x+(+y||0),0),0);
+const bestRace=d=>Math.max(0,...Object.values(d.tr||{}).flatMap(t=>Object.values(t.best||{})));
+const BADGES=[
+  {id:'pas',i:'👣',t:'Premiers pas',d:'Réussir un premier exercice',n:1,v:exSum},
+  {id:'niv',i:'🎓',t:'Niveau validé',d:'Réussir un premier bilan',n:1,v:allValid},
+  {id:'niv10',i:'🧗',t:'Grimpeur',d:'Valider 10 niveaux',n:10,v:allValid},
+  {id:'par',i:'💎',t:'Perfection',d:'Obtenir ★★★ à un bilan',n:1,v:d=>Object.values(d.tr||{}).reduce((a,t)=>a+Object.values(t.stars||{}).filter(x=>x===3).length,0)},
+  {id:'st25',i:'⭐',t:'Pluie d’étoiles',d:'Gagner 25 étoiles',n:25,v:starsSum},
+  {id:'st75',i:'🌟',t:'Constellation',d:'Gagner 75 étoiles',n:75,v:starsSum},
+  ...['noms','clavier','theorie','melodies'].map((k,j)=>({id:'all-'+k,i:['📖','🎹','📚','🎵'][j],t:['Lecteur','Pianiste','Théoricien','Mélomane'][j],d:`Valider tous les niveaux « ${TN[k]} »`,n:TRACKS[k].levels.length,v:d=>valid(d,k)})),
+  {id:'c10',i:'🎯',t:'Dans le mille',d:'10 bonnes réponses d’affilée',n:10,v:d=>d.maxCombo||0},
+  {id:'c25',i:'🚀',t:'Inarrêtable',d:'25 bonnes réponses d’affilée',n:25,v:d=>d.maxCombo||0},
+  {id:'race',i:'⏱️',t:'Éclair',d:'30 bonnes réponses en un chrono de 60 s',n:30,v:bestRace},
+  {id:'rev5',i:'🐘',t:'Mémoire d’éléphant',d:'Terminer 5 révisions',n:5,v:d=>d.revs||0},
+  {id:'d3',i:'📅',t:'Régulier',d:'Défi du jour 3 jours d’affilée',n:3,v:d=>d.defi?.best||0},
+  {id:'d7',i:'🔥',t:'Une semaine pile',d:'Défi du jour 7 jours d’affilée',n:7,v:d=>d.defi?.best||0},
+  {id:'d30',i:'👑',t:'Un mois entier',d:'Défi du jour 30 jours d’affilée',n:30,v:d=>d.defi?.best||0},
+  {id:'d100',i:'💯',t:'Défi parfait',d:'Réussir un défi du jour à 10/10',n:1,v:d=>d.defiPerfect||0},
+  {id:'p1k',i:'🪙',t:'Mille points',d:'Atteindre 1 000 points',n:1000,v:d=>d.pts||0},
+  {id:'p10k',i:'💰',t:'Trésor',d:'Atteindre 10 000 points',n:10000,v:d=>d.pts||0}
+];
+// Nouveaux badges : enregistrés avec leur date, annoncés par un message (sauf la toute première fois, pour les profils existants)
+function checkBadges(){
+  S.badges=S.badges||{};const quiet=!S.badgesInit,got=[];
+  for(const b of BADGES)if(!S.badges[b.id]&&b.v(S)>=b.n){S.badges[b.id]=ymd(new Date());got.push(b)}
+  S.badgesInit=1;
+  if(got.length&&!quiet)toast(got.length>1?`🏅 ${got.length} nouveaux badges : ${got.map(b=>b.t).join(', ')}`:`${got[0].i} Nouveau badge : ${got[0].t}`);
+}
+let toastT=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3800)}
+// ---- Trophées : classement familial et badges ----
+let rankView='rank',rankPer='week';
+const plays=d=>!d.tester;
+function rankHTML(){
+  const rows=P.list.map(p=>{const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
+    const wk=d.week?.id===weekId()?Math.max(0,(d.pts||0)-d.week.start):0;
+    return{p,d,score:rankPer==='week'?wk:(d.pts||0),stars:starsSum(d),badges:BADGES.filter(b=>d.badges?.[b.id]||b.v(d)>=b.n).length,streak:d.defi&&(d.defi.day===today()||d.defi.day===yday())?d.defi.streak:0}});
+  const ranked=rows.filter(r=>plays(r.d)).sort((a,b)=>b.score-a.score||b.stars-a.stars),out=rows.filter(r=>!plays(r.d));
+  let pos=0,prev=null;
+  const li=(r,rank)=>`<li class="${r.p.id===P.cur?'me':''}"><span class="pos">${rank==null||!r.score?'–':rank<=3?['🥇','🥈','🥉'][rank-1]:rank}</span>${av(r.p)}<span class="nm">${esc(r.p.name)}<small>★ ${r.stars} · 🏅 ${r.badges}${r.streak?` · 🔥 ${r.streak}`:''}</small></span><b>${fmt(r.score)} pts</b></li>`;
+  let h=`<div class="seg small" id="rankPer"><button data-p="week" aria-pressed="${rankPer==='week'}">Cette semaine</button><button data-p="all" aria-pressed="${rankPer==='all'}">Depuis le début</button></div>`;
+  h+=`<ol class="rk">${ranked.map((r,i)=>{if(r.score!==prev){pos=i+1;prev=r.score}return li(r,pos)}).join('')}</ol>`;
+  if(rankPer==='week')h+=`<p class="muted">Points gagnés depuis lundi. Le classement de la semaine repart à zéro chaque lundi.</p>`;
+  if(out.length)h+=`<p class="muted" style="margin-top:14px">Hors classement (super testeur) :</p><ol class="rk">${out.map(r=>li(r,null)).join('')}</ol>`;
+  if(ranked.length<2)h+=`<p class="muted" style="margin-top:12px">Pour un classement familial, ajoutez un profil par personne : touchez le prénom en haut à droite, puis « Nouveau profil ». Tout reste sur ce téléphone.</p>`;
+  return h;
+}
+function badgesHTML(){
+  const n=BADGES.filter(b=>S.badges?.[b.id]).length;
+  return`<p class="muted" style="margin:0 4px 10px">${n} badge${n>1?'s':''} sur ${BADGES.length} pour ${esc(curP().name)}.</p><div class="bdg">`+BADGES.map(b=>{const g=S.badges?.[b.id],v=Math.min(b.v(S),b.n);
+    return`<div class="${g?'':'off'}"><span class="ic" aria-hidden="true">${b.i}</span><b>${b.t}</b><small>${b.d}</small>`+(g?`<small>Obtenu le ${frDate(g)}</small>`:b.n>1?`<small>${fmt(v)} / ${fmt(b.n)}</small><div class="bar" aria-hidden="true" style="grid-column:2"><i style="width:${v/b.n*100}%"></i></div>`:`<small>À obtenir</small>`)+`</div>`}).join('')+'</div>';
+}
+function renderRank(){
+  document.querySelectorAll('#rankTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rankView));
+  $('rankBody').innerHTML=rankView==='rank'?rankHTML():badgesHTML();
+}
+function openRank(v){rankView=v||rankView;stopRace();paused=true;cancelAnimationFrame(raf);renderRank();$('rankBody').scrollTop=0;openSheet($('rankDlg'))}
+const rankClose=()=>{closeSheet($('rankDlg'));paused=false;if(run)next()};
+$('trophy').addEventListener('click',()=>openRank());
+$('rankX').addEventListener('click',rankClose);
+$('rankDlg').addEventListener('cancel',e=>{e.preventDefault();rankClose()});
+$('rankDlg').addEventListener('click',e=>{if(e.target===$('rankDlg'))rankClose()});
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankView=b.dataset.v;renderRank()}});
+$('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer button');if(b){rankPer=b.dataset.p;renderRank()}});
 // ---- Défi du jour : 10 questions de tous les parcours, les mêmes toute la journée ----
 const yday=()=>{const d=new Date(Date.now()-DAY),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const streakNow=()=>{const d=S.defi;return d&&(d.day===today()||d.day===yday())?d.streak:0};
@@ -759,7 +860,7 @@ function openLesson(){
 // Première visite d'un niveau : la leçon s'ouvre d'elle-même (pas par-dessus une autre fenêtre)
 function maybeLesson(){
   if(!lessonOf()||S.seen?.[S.track+':'+T().lv])return;
-  if($('dlg').open||$('raceDlg').open||$('lessonDlg').open)return;
+  if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open)return;
   openLesson();
 }
 const lessonClose=go=>{closeSheet($('lessonDlg'));paused=false;if(run)next();else if(go===true&&!infoMode)startStep(stepOf());else render()};
@@ -835,7 +936,7 @@ $('answers').addEventListener('click',e=>{
   if(melo()){if(b.dataset.s)meloKey(-2,b,+b.dataset.s);else if(b.dataset.i)meloKey(+b.dataset.i,b);return}
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
-addEventListener('keydown',e=>{if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
+addEventListener('keydown',e=>{if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
 const changeLevel=()=>{stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
@@ -862,7 +963,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='12';
+const APP_VERSION='13';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
