@@ -9,6 +9,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 |---|---|
 | `index.html` | L'application |
 | `theorie.js` | Le module de théorie (niveaux et questions) |
+| `cours.js` | Les leçons de chaque niveau |
 | `manifest.json` | Nom, icône et couleurs de l'application installée |
 | `sw.js` | Service worker : cache pour le fonctionnement hors ligne |
 | `fonts/` | Polices intégrées (Figtree, Noto Music) |
@@ -21,6 +22,8 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   - **Clavier** : on touche la bonne touche d'un clavier d'une octave (les repères écrits disparaissent au fil des niveaux) ;
   - **Théorie** : questions à 4 choix (figures, durées, silences, équivalences, notes pointées, mesure, intervalles,
     altérations, armures, puis révision générale). En cas d'erreur, une explication s'affiche.
+- **Leçons** : chaque niveau a sa leçon courte (explication, illustration, astuce). Elle s'ouvre automatiquement
+  la première fois qu'on entre dans le niveau ; le lien **Revoir la leçon**, sous le titre du niveau, la rouvre.
 - **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
   plus 5 pour une réponse rapide.
 - **Étoiles** par niveau, calculées sur les 20 dernières réponses :

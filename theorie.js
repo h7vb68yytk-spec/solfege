@@ -204,5 +204,5 @@ const ACC_DY = { '\u266F': 8.4, '\u266E': 8.5, '\u266D': 4.5 };
     return key;
   }
 
-  window.THEORY = { levels, gen, label };
+  window.THEORY = { levels, gen, label, draw: { Y, staff, gclef, fig, rest, acc, timeSig, bar, big } };
 })();
