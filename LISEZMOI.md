@@ -9,6 +9,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 |---|---|
 | `index.html` | L'application |
 | `theorie.js` | Le module de théorie (niveaux et questions) |
+| `melodies.js` | Le module des mélodies (airs, mélodies inventées, dessin) |
 | `cours.js` | Les leçons de chaque niveau |
 | `manifest.json` | Nom, icône et couleurs de l'application installée |
 | `sw.js` | Service worker : cache pour le fonctionnement hors ligne |
@@ -17,13 +18,16 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 
 ## Parcours et jeu
 
-- **Trois parcours**, chacun avec ses niveaux :
+- **Quatre parcours**, chacun avec ses niveaux :
   - **Noms** : on nomme la note lue sur la portée ;
   - **Clavier** : on touche la bonne touche d'un clavier d'une octave (les repères écrits disparaissent au fil des niveaux) ;
     à partir du niveau 7, le clavier passe à **deux octaves en mode paysage** : il faut jouer la note
     **à la bonne hauteur** (octave exacte), puis avec **dièses et bémols** (touches noires) ;
   - **Théorie** : questions à 4 choix (figures, durées, silences, équivalences, notes pointées, mesure, intervalles,
     altérations, armures, puis révision générale). En cas d'erreur, une explication s'affiche.
+  - **Mélodies** : de courtes phrases de 2 mesures à jouer note par note sur le clavier (airs connus du domaine
+    public et mélodies inventées), en clé de sol puis en clé de fa. Une mélodie est réussie avec au plus une erreur ;
+    elle est rejouée en rythme à la fin. Les exercices comptent 4 mélodies (3 à réussir), le bilan 6.
 - **Leçons** : chaque niveau a sa leçon courte (explication, illustration, astuce). Elle s'ouvre automatiquement
   la première fois qu'on entre dans le niveau ; le lien **Revoir la leçon**, sous le titre du niveau, la rouvre.
 - **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
@@ -38,6 +42,9 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   Une bonne réponse donnée après un délai l'allonge (×2,5 environ), une erreur la raccourcit.
   Quand la mémoire estimée passe sous 90 %, le niveau validé affiche « à revoir », un point rouge
   apparaît sur l'onglet, et une révision courte (6 à 10 questions) est proposée.
+- **Défi du jour** : 10 questions de tous les parcours (dont une mélodie), les mêmes toute la journée,
+  avec en priorité les notions à revoir. Le premier essai du jour rapporte un bonus (100 points, +10 par jour
+  d'affilée, jusqu'à +100) et prolonge la série 🔥 ; un jour sans défi remet la série à zéro.
 - **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
 
 ## Mise en ligne avec GitHub Pages (une seule fois)

@@ -216,5 +216,35 @@
       tip('Vous pouvez rouvrir la leçon de n’importe quel niveau déjà débloqué en le sélectionnant dans la liste, puis « Revoir la leçon ».') }
   ];
 
-  window.COURS = { noms, clavier, theorie };
+  // ---------- Mélodies ----------
+  const mel = (key, clef = 'G', sh = 0) => { const T = window.MELO.TUNES[key]; const r = window.MELO.svg({ clef, notes: T.n.map(n => ({ d: n.d + sh, v: n.v })) }); return svg(r.w, r.svg); };
+  const melodies = [
+    { t: 'Lire une mélodie', h:
+      P('Une <b>mélodie</b> se lit de gauche à droite, comme une phrase. Les <b>barres de mesure</b> la découpent en mesures ; le <b>4/4</b> du début indique 4 temps par mesure.') +
+      F(mel('clair1') + '<figcaption>Le début d’« Au clair de la lune » : Do Do Do Ré | Mi Ré</figcaption>') +
+      P('La forme de la note donne sa <b>durée</b> : noire = 1 temps, blanche (tête vide) = 2 temps, ronde (sans hampe) = 4 temps. La hampe monte ou descend selon la place de la note : cela ne change rien à la hauteur.') +
+      P('Dans l’exercice, jouez les notes <b>une par une</b> sur le clavier. La note à jouer est surlignée, avec un repère dessous. Une mélodie est réussie avec <b>au plus une erreur</b> ; à la fin, elle est rejouée en rythme.') +
+      tip('Les airs connus ne gardent pas leur titre affiché : il apparaît à la fin. Essayez de les reconnaître en les jouant !') },
+    { t: 'Monter, descendre, sauter', h:
+      P('Avant de jouer, regardez le <b>dessin</b> de la mélodie : les notes montent, descendent, se répètent, ou font un <b>saut</b>. Quand deux notes sont voisines sur la portée (ligne puis interligne), elles sont aussi voisines sur le clavier.') +
+      F(mel('ode1') + '<figcaption>« Ode à la joie » : Mi Mi Fa Sol | Sol Fa Mi Ré, ça monte puis ça redescend</figcaption>') +
+      P('Nouveauté : les <b>croches</b> durent ½ temps. Deux croches sont souvent reliées par une <b>barre</b> et font ensemble 1 temps. Une noire suivie d’un <b>point</b> dure 1 temps ½.') +
+      F(mel('frere3') + '<figcaption>« Frère Jacques » : Sol La Sol Fa Mi Do, deux fois</figcaption>') +
+      tip('Une note répétée se rejoue sur la même touche : pas besoin de la relire, il suffit de voir qu’elle est à la même hauteur.') },
+    { t: 'Toute la portée', h:
+      P('Les mélodies utilisent maintenant toute la portée, avec quelques <b>lignes supplémentaires</b> en dessous et au-dessus. La plupart sont <b>inventées</b> : impossible de les jouer de mémoire, il faut lire.') +
+      F(mel('frere4') + '<figcaption>« Frère Jacques » : Do Sol Do… le Sol est sous le Do du milieu</figcaption>') +
+      tip('Pour une note éloignée, partez d’un repère connu (Do sur la ligne supplémentaire en bas, Sol sur la 2<sup>e</sup> ligne) et comptez.') },
+    { t: 'Mélodies en clé de fa', h:
+      P('Les mêmes airs, <b>une octave plus bas</b>, écrits en <b>clé de fa</b>. Le Fa de référence est sur la 4<sup>e</sup> ligne, entre les deux points de la clé.') +
+      F(mel('clair1', 'F', -7) + '<figcaption>« Au clair de la lune » en clé de fa : Do Do Do Ré | Mi Ré</figcaption>') +
+      tip('En clé de fa, le Do grave est dans le 2<sup>e</sup> interligne en partant du bas. Le dessin de la mélodie reste le même qu’en clé de sol.') },
+    { t: 'Lire en avance', h:
+      P('Dernière étape : <b>2,5 secondes par note</b>, en clé de sol et en clé de fa. Le temps écoulé compte comme une erreur.') +
+      P('Le secret des bons lecteurs : pendant que les doigts jouent une note, les yeux lisent <b>déjà la suivante</b>.') +
+      F(mel('twink1') + '<figcaption>« Ah ! vous dirai-je, maman » : Do Do Sol Sol | La La Sol</figcaption>') +
+      tip('Repérez d’abord la clé, puis la première note ; le reste se lit par mouvements (monte, descend, répète).') }
+  ];
+
+  window.COURS = { noms, clavier, theorie, melodies };
 })();
