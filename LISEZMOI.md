@@ -47,6 +47,9 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 
 ## Bon à savoir
 
+- **Plusieurs utilisateurs :** touchez le prénom en haut à droite pour changer de profil, en ajouter,
+  en renommer ou en supprimer (la suppression demande deux appuis). Chaque profil garde sa propre progression.
+  Quand il y a plusieurs profils, l'application demande « Qui joue ? » à l'ouverture.
 - La progression est enregistrée **sur le téléphone uniquement**, dans le stockage du navigateur.
   Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue.
 - Sur iPhone, Safari peut effacer les données d'un site non ouvert depuis longtemps.
