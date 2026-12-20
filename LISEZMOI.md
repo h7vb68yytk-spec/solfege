@@ -60,6 +60,12 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   Les profils super testeur sont hors classement. Tout reste sur le téléphone.
 - **Test de passage** : sur un niveau pas encore validé, « Je connais déjà : test de passage » lance directement
   le bilan. Réussi, il valide le niveau (exercices compris) et ouvre le suivant ; raté, rien n'est perdu.
+- **🎤 Piano réel** (bouton « 🎤 Piano » à côté de « Son », parcours Noms et Mélodies) : on joue les notes sur un
+  vrai piano et le micro du téléphone les reconnaît (n'importe quelle octave). Une note à la fois, sans pédale.
+  « Régler le micro » mesure le silence de la pièce (seuil de volume) puis écoute trois Do pour compenser un piano
+  un peu désaccordé ; l'accord est ensuite suivi en douceur. Les touches à l'écran restent utilisables ; le son de
+  l'application est coupé pendant l'écoute ; 0,25 s est ajouté au temps de réponse pour le délai d'écoute.
+  Hauteur des notes : algorithme YIN (de Cheveigné et Kawahara, 2002), dans `micro.js`. Rien n'est enregistré ni envoyé.
 - **Métronome** (bouton en forme de métronome, en haut à côté de 🏆) : tempo de 30 à 220 à la noire (curseur,
   boutons − et +), mesures 2/4, 3/4, 4/4 et 6/8
   (6 croches, appuis sur 1 et 4, tempo à la noire pointée), premier temps accentué, nom italien du tempo indicatif.

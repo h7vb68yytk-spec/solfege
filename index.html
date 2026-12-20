@@ -136,6 +136,12 @@ button.row:active,button.row:hover{background:var(--card)}
 #pad:disabled{opacity:.6}
 .rhyAct{display:flex;justify-content:center}
 .hb{display:flex;gap:8px;align-items:center}
+#micBtn[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0b0c0e);border-color:var(--acc)}
+#micInd{position:absolute;top:8px;left:10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--soft);pointer-events:none}
+#micInd[hidden]{display:none}#micInd i,.mlev{display:block;width:34px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}#micInd b,.mlev b{display:block;height:100%;width:0;background:var(--acc)}
+#micDlg .mb{padding:0 20px}.mlev{width:100%;height:10px;border-radius:5px;margin:10px 0}
+#micNote{text-align:center;font-size:52px;font-weight:800;line-height:1.1;min-height:60px;margin:6px 0 0}#micCents{text-align:center;color:var(--soft);min-height:20px;font-size:15px}
+#micSt{margin:4px 0;font-size:16px}#micSt.ok{color:var(--acc)}#micSt.ko{color:var(--bad)}
 #trophy,#metroBtn{background:#ffffff1a;border:0;border-radius:50%;width:44px;padding:0;font-size:21px;color:var(--bandInk);display:grid;place-items:center}
 #metroDlg .mb{padding:0 20px}
 #mBpm{text-align:center;margin:4px 0 2px}#mBpm b{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}#mBpm span{display:block;color:var(--soft);font-size:16px;margin-top:2px}
@@ -273,13 +279,14 @@ body.rot #piano{visibility:hidden}
     <div class="lv" id="lvname">Niveau 1</div>
     <div class="tools">
       <button id="hintBtn" aria-pressed="false" title="Afficher la note repère de la clé">Repère</button>
+      <button id="micBtn" aria-pressed="false" hidden title="Jouer les notes sur un vrai piano (micro)">🎤 Piano</button>
       <button id="sndBtn" aria-pressed="true" title="Jouer la note après chaque réponse">Son</button>
     </div>
   </div>
   <div id="scorebar"><span id="pts">0</span><span>pts</span><span id="combo" hidden></span><span class="stars" id="lvStars"></span></div>
   <div id="home"></div>
   <div id="runbar" hidden><span id="runT"></span><span id="dots"></span><button id="quit" class="x" aria-label="Arrêter l'exercice" title="Arrêter l'exercice">×</button></div>
-  <div id="stage"><div id="q"></div><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="timer"></div></div>
+  <div id="stage"><div id="q"></div><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="micInd" hidden aria-live="polite"><i><b></b></i><span></span></div><div id="timer"></div></div>
   <div id="fb" aria-live="polite"></div>
   <div id="answers"></div>
   <p class="hint" id="hintTxt"></p>
@@ -289,6 +296,16 @@ body.rot #piano{visibility:hidden}
   <p class="kicker" id="lessonK"></p>
   <div class="body" id="lessonBody"></div>
   <div class="acts"><button id="lessonGo" class="go">J’ai compris, à moi de jouer</button></div>
+</dialog>
+<dialog id="micDlg" aria-labelledby="micT" tabindex="-1">
+  <div class="sh"><h2 id="micT">🎤 Piano réel</h2><button id="micX" class="x" aria-label="Fermer">×</button></div>
+  <div class="mb">
+    <p class="muted" style="margin:0 0 6px;font-size:15px">Jouez les notes sur votre piano : le téléphone écoute et répond à votre place. Une note à la fois, sans pédale, dans une pièce calme ; posez le téléphone sur le pupitre. Pour les parcours Noms et Mélodies.</p>
+    <p id="micSt" aria-live="polite"></p>
+    <div class="mlev" aria-hidden="true"><b id="micLev"></b></div>
+    <div id="micNote" aria-live="polite">–</div><div id="micCents"></div>
+    <div class="acts" style="padding:12px 0 0;flex-wrap:wrap"><button id="micCal">Régler le micro</button><button id="micOff" hidden>Désactiver</button><button id="micOn" class="go">Activer</button></div>
+  </div>
 </dialog>
 <dialog id="metroDlg" aria-labelledby="metroT" tabindex="-1">
   <div class="sh"><h2 id="metroT">Métronome</h2><button id="metroX" class="x" aria-label="Fermer">×</button></div>
@@ -354,6 +371,7 @@ body.rot #piano{visibility:hidden}
 <script src="melodies.js"></script>
 <script src="rythme.js"></script>
 <script src="cours.js"></script>
+<script src="micro.js"></script>
 <script>
 {
 const NAMES=['Do','Ré','Mi','Fa','Sol','La','Si'],EN=['C','D','E','F','G','A','B'],SEMI=[0,2,4,5,7,9,11];
@@ -518,6 +536,7 @@ function renderAnswers(){
   }
   if(!piano()){
     $('answers').innerHTML=`<div id="keys">${NAMES.map((n,i)=>`<button data-i="${i}">${n}<small>${EN[i]}</small></button>`).join('')}</div>`;
+    if(micUse()){$('hintTxt').textContent=MIC_HINT;return}
     $('hintTxt').textContent="Clavier d'ordinateur : touches 1 à 7 (1 = Do … 7 = Si). « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.";
     return;
   }
@@ -532,6 +551,7 @@ function renderAnswers(){
     return;
   }
   $('answers').innerHTML=`<div id="piano">${NAMES.map((n,i)=>`<button class="pw" data-i="${i}" aria-label="${n}"><span>${lab==='all'||(lab==='do'&&i===0)?n:''}</span></button>`).join('')}${BLACK.map(([w,st])=>`<button class="pb" data-s="${st}" style="left:calc(${((w+1)*100/7).toFixed(3)}% - 4.7%)" aria-label="Touche noire"></button>`).join('')}</div>`;
+  if(micUse()){$('hintTxt').textContent=MIC_HINT;return}
   $('hintTxt').textContent=melo()?"Jouez les notes une par une, de gauche à droite, dans n'importe quelle octave. Une mélodie est réussie avec au plus une erreur ; elle est rejouée en rythme à la fin.":"Touchez la touche qui correspond à la note, dans n'importe quelle octave. Sur ces niveaux, la réponse est toujours une touche blanche ; les touches noires arrivent aux niveaux à deux octaves.";
 }
 
@@ -545,11 +565,11 @@ function next(){
   if(theo()){curQ=window.THEORY.gen(cur);$('choices').innerHTML=curQ.choices.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}
   $('fb').textContent='';$('fb').className='';
   document.querySelectorAll('#answers .ok,#answers .ko').forEach(b=>b.classList.remove('ok','ko'));
-  draw();t0=performance.now();
+  draw();t0=performance.now()+micLag();
   if(!qa)renderDots();
   cancelAnimationFrame(raf);$('timer').style.width='0';
   const lim=qa?qa.lim:LV().lim;
-  if(lim){const tick=()=>{const e=(performance.now()-t0)/1000;$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim&&!busy){if(!melo())return answer(-1);meloKey(-1);if(!mel||mel.i>=mel.notes.length)return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+  if(lim){const tick=()=>{const e=Math.max(0,(performance.now()-t0)/1000);$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim&&!busy){if(!melo())return answer(-1);meloKey(-1);if(!mel||mel.i>=mel.notes.length)return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 }
 
 // ---- Rythme : métronome, frappes, et évaluation de la précision ----
@@ -641,15 +661,15 @@ function rhyEval(){
 // ---- Mélodies : une touche par note ; i = degré (0 = Do), -1 = temps écoulé, -2 = touche noire ----
 function meloKey(i,el,semi){
   if(busy||paused||rotPaused||(!run&&!qa)||!mel||mel.i>=mel.notes.length)return;
-  const n=mel.notes[mel.i],t=(performance.now()-t0)/1000,good=n.d%7,ok=i===good;
+  const n=mel.notes[mel.i],t=Math.max(.05,(performance.now()-t0)/1000),good=n.d%7,ok=i===good;
   if(i>=0)play(midiOf(Math.floor(n.d/7)*7+i));else if(i===-2)play(midiOf(n.d,semi));
   mel.times.push(Math.min(t,30));
   const k=mel.clef+n.d,st=S.st[k]=(S.st[k]||[0,0]);st[1]++;if(ok)st[0]++;
   if(ok){combo++;S.maxCombo=Math.max(S.maxCombo||0,combo);const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=5*mult;$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop');
-    mel.st[mel.i]='ok';el?.classList.add('ok');setTimeout(()=>el?.classList.remove('ok'),200);t0=performance.now()}
+    mel.st[mel.i]='ok';el?.classList.add('ok');setTimeout(()=>el?.classList.remove('ok'),200);t0=performance.now()+micLag()}
   else{combo=0;mel.err++;mel.st[mel.i]='ko';el?.classList.add('ko');const g=$('answers').querySelector(`[data-i="${good}"]`);g?.classList.add('ok');
     play(midiOf(n.d),i===-1?0:.3);busy=true;$('fb').className='ko';$('fb').textContent=(i===-1?'Temps écoulé — ':'')+`C'était ${NAMES[good]}`;
-    setTimeout(()=>{el?.classList.remove('ko');g?.classList.remove('ok');if(mel.i<mel.notes.length){busy=false;$('fb').textContent='';t0=performance.now()}},700)}
+    setTimeout(()=>{el?.classList.remove('ko');g?.classList.remove('ok');if(mel.i<mel.notes.length){busy=false;$('fb').textContent='';t0=performance.now()+micLag()}},700)}
   mel.i++;draw();render();
   if(mel.i>=mel.notes.length){busy=true;cancelAnimationFrame(raf);setTimeout(meloEnd,ok?250:750)}
 }
@@ -666,7 +686,7 @@ function meloEnd(){
 }
 
 function play(midi,delay=0){
-  if(!S.snd)return;
+  if(!S.snd||mic)return;
   try{
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
     const f=440*2**((midi-69)/12),t=ctx.currentTime+delay,g=ctx.createGain();
@@ -683,7 +703,7 @@ const midiOf=(d,semi)=>12*(Math.floor(d/7)+1)+(semi??SEMI[d%7]);
 function answer(i,el,semi,m){
   if(busy||paused||rotPaused||(!run&&!qa))return;busy=true;cancelAnimationFrame(raf);
   const th=theo(),n=th?null:pk(cur),d=th?0:n.d,exact=LV().kb!=null,target=th?0:midiOf(d)+(n.a=='s'?1:n.a=='f'?-1:0);
-  const good=th?curQ.ans:d%7,ok=exact?m===target:i===good,t=(performance.now()-t0)/1000,lim=limOf(LV());
+  const good=th?curQ.ans:d%7,ok=exact?m===target:i===good,t=Math.max(.05,(performance.now()-t0)/1000),lim=limOf(LV());
   const st=S.st[cur]=(S.st[cur]||[0,0]);st[1]++;if(ok)st[0]++;
   const b=S.box[cur]||1;S.box[cur]=!ok?1:(t<=lim&&!hint?Math.min(5,b+1):b);
   // Points et combo
@@ -749,6 +769,7 @@ function setView(){
   $('runbar').hidden=!(run||arc||qa);if(arc||qa)arcBar();
   $('hintBtn').hidden=!!arc||theo()||melo()||rhy()||run?.kind==='bil'||run?.kind==='defi';
   $('tabs').hidden=run?.kind==='defi'||!!arc||!!qa;
+  micSync();
 }
 function stepOf(){const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0;return Math.min(ex,3)}
 function startStep(k,test){
@@ -898,6 +919,92 @@ $('rankDlg').addEventListener('cancel',e=>{e.preventDefault();rankClose()});
 $('rankDlg').addEventListener('click',e=>{if(e.target===$('rankDlg'))rankClose()});
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankView=b.dataset.v;renderRank()}});
 $('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer button');if(b){rankPer=b.dataset.p;renderRank()}});
+// ---- Piano réel : le micro écoute le piano et répond à la place des touches (Noms, Mélodies) ----
+const MICTR=['noms','melodies'],MIC_LAG=250,PCD={0:0,2:1,4:2,5:3,7:4,9:5,11:6},PCN=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
+const MIC_HINT="🎤 Jouez la note sur votre piano, dans n'importe quelle octave, une note à la fois et sans pédale. Les touches à l'écran restent utilisables. Le son de l'application est coupé pendant l'écoute.";
+let mic=null,micBusy=false,micCalib=null;
+const micUse=()=>!!S.mic&&!!mic&&MICTR.includes(S.track)&&!arc&&LV().kb==null;
+const micLag=()=>S.mic&&MICTR.includes(S.track)?MIC_LAG:0;
+const micWant=()=>$('micDlg').open||!!S.mic&&!arc&&!document.hidden&&(run?.kind==='defi'||(!!(run||qa)&&MICTR.includes(S.track)));
+const pcOf=m=>((m%12)+12)%12,micName=m=>PCN[pcOf(m)]+(Math.floor(m/12)-2);
+async function micOpen(){
+  if(mic||micBusy)return!!mic;
+  if(!navigator.mediaDevices?.getUserMedia){micMsg("Ce navigateur ne donne pas accès au micro.",'ko');return false}
+  micBusy=true;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const c=ac(),src=c.createMediaStreamSource(st),an=c.createAnalyser();an.fftSize=2048;src.connect(an);
+    mic={st,src,an,buf:new Float32Array(2048),det:window.MIC.detector(c.sampleRate,S.micCal||{})};
+    mic.timer=setInterval(micTick,35);micBusy=false;
+    if(!micWant()){micClose();return false}
+    micMsg(S.micCal?'Micro prêt : jouez quelques notes pour vérifier.':'Micro prêt. Touchez « Régler le micro » pour l’adapter à votre piano.','ok');
+    renderAnswers();$('micInd').hidden=!micUse();return true;
+  }catch(e){micBusy=false;mic=null;
+    micMsg(e?.name==='NotAllowedError'?"L'accès au micro a été refusé. Autorisez le micro pour ce site dans les réglages de Safari, puis réessayez.":"Micro indisponible ("+(e?.name||'erreur')+").",'ko');
+    if(!$('micDlg').open&&S.mic){S.mic=false;save();render();toast('🎤 Micro refusé : piano réel désactivé')}
+    return false}
+}
+function micClose(){if(!mic)return;clearInterval(mic.timer);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect()}catch(e){}mic=null;$('micInd').hidden=true;renderAnswers()}
+// Le micro reste ouvert une minute entre deux exercices : iOS ne redemande pas l'autorisation à chaque fois.
+let micT=0;
+function micSync(){clearTimeout(micT);if(micWant())micOpen();else if(mic)micT=setTimeout(()=>{if(!micWant())micClose()},S.mic&&!document.hidden?60000:0);$('micInd').hidden=!micUse()}
+function micMsg(t,c){$('micSt').textContent=t;$('micSt').className=c||''}
+function micTick(){
+  if(!mic)return;
+  mic.an.getFloatTimeDomainData(mic.buf);
+  const ev=mic.det.feed(mic.buf),lv=Math.min(100,Math.sqrt(ev.rms/.25)*100)+'%';
+  if($('micDlg').open){
+    $('micLev').style.width=lv;
+    if(ev.midi!=null&&mic.det.st.stable>=2){$('micNote').textContent=micName(ev.midi);$('micCents').textContent=Math.abs(ev.cents)<6?'juste':`${ev.cents>0?'+':'−'}${Math.round(Math.abs(ev.cents))} cents`}
+    if(micCalib)return micCalStep(ev);
+    return;
+  }
+  $('micInd').querySelector('b').style.width=lv;
+  if(ev.note==null)return;
+  // Accord du piano suivi en douceur (un piano un peu haut ou bas reste reconnu)
+  if(Math.abs(ev.cents)<30){const st=mic.det.st;st.tune=Math.max(-50,Math.min(50,st.tune+ev.cents*.15));S.micCal=S.micCal||{};S.micCal.tune=Math.round(st.tune*10)/10}
+  micNote(ev.note);
+}
+function micNote(m){
+  if(!micUse()||paused||rotPaused)return;
+  const pc=pcOf(m),deg=PCD[pc],el=deg!=null?$('answers').querySelector(`[data-i="${deg}"]`):null;
+  $('micInd').querySelector('span').textContent=micName(m);
+  if(melo())deg!=null?meloKey(deg,el):meloKey(-2,null,pc);
+  else answer(deg??-2,el);
+}
+// Réglage : 2 s de silence (seuil de volume), puis trois Do (accord du piano)
+function micCalStart(){
+  if(!mic){micOpen().then(ok=>{if(ok)micCalStart()});return}
+  micCalib={phase:'silence',t:performance.now(),rms:[],cents:[],n:0};mic.det.st.tune=0;
+  micMsg('Réglage 1/2 : silence pendant 2 secondes…');$('micCal').disabled=true;
+}
+function micCalStep(ev){
+  const k=micCalib,st=mic.det.st;
+  if(k.phase==='silence'){k.rms.push(ev.rms);
+    if(performance.now()-k.t>2000){const r=k.rms.sort((a,b)=>a-b),p90=r[Math.floor(r.length*.9)]||0;
+      st.gate=Math.max(.004,Math.min(.05,p90*3));k.phase='do';micMsg('Réglage 2/2 : jouez 3 fois le Do du milieu (Do3), une note à la fois.')}
+    return}
+  if(ev.midi!=null&&st.stable>=3&&pcOf(ev.midi)===0)k.cents.push(ev.cents);
+  if(ev.note!=null){
+    if(pcOf(ev.note)!==0){micMsg(`On attend un Do (vous avez joué ${micName(ev.note)}). Jouez le Do du milieu.`,'ko');return}
+    k.n++;micMsg(`Do entendu ${k.n}/3…`,'ok');
+    if(k.n>=3){const c=k.cents.sort((a,b)=>a-b),med=c[Math.floor(c.length/2)]||0;
+      st.tune=Math.max(-50,Math.min(50,med));S.micCal={gate:Math.round(st.gate*10000)/10000,tune:Math.round(st.tune*10)/10,at:Date.now()};save();
+      micCalib=null;$('micCal').disabled=false;
+      micMsg(`Réglé ✓ · piano ${Math.abs(st.tune)<5?'bien accordé':st.tune>0?`un peu haut (+${Math.round(st.tune)} cents)`:`un peu bas (−${Math.round(-st.tune)} cents)`}. Jouez quelques notes pour vérifier.`,'ok')}
+  }
+}
+function micUI(){$('micOff').hidden=!S.mic;$('micOn').textContent=S.mic?'Continuer':'Activer'}
+function openMic(){paused=true;cancelAnimationFrame(raf);rhyStop();micCalib=null;$('micCal').disabled=false;$('micNote').textContent='–';$('micCents').textContent='';micMsg('');micUI();openSheet($('micDlg'));micOpen()}
+const micDlgClose=()=>{micCalib=null;closeSheet($('micDlg'));paused=false;micSync();render();renderAnswers();if(run||qa)next()};
+$('micBtn').addEventListener('click',openMic);
+$('micX').addEventListener('click',micDlgClose);
+$('micDlg').addEventListener('cancel',e=>{e.preventDefault();micDlgClose()});
+$('micDlg').addEventListener('click',e=>{if(e.target===$('micDlg'))micDlgClose()});
+$('micCal').addEventListener('click',micCalStart);
+$('micOn').addEventListener('click',()=>{if(!S.mic){S.mic=true;save();if(!S.micCal)toast('Astuce : « Régler le micro » améliore la reconnaissance')}micDlgClose()});
+$('micOff').addEventListener('click',()=>{S.mic=false;save();micDlgClose()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(micT);micClose()}else micSync()});
 // ---- Métronome : horloge audio programmée un peu à l'avance (Web Audio), pour un tempo stable ----
 const MT={on:false,next:0,beat:0,timer:0,raf:0,q:[]};
 const TERMS=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[168,'Vivace'],[200,'Presto'],[1e9,'Prestissimo']];
@@ -1166,6 +1273,7 @@ function render(){
   const all=Object.keys(TRACKS).flatMap(k=>dueLevels(k).map(d=>({k,...d})));
   $('revAside').innerHTML=all.length?`<div class="revs">${all.map(d=>`<button data-rk="${d.k}" data-lv="${d.lv}"><span>${TN[d.k]} · niveau ${d.lv+1}<br><small>${d.due} à revoir · mémoire ${Math.round(d.r*100)} %</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`:'<p class="muted">Rien à réviser pour l\'instant. Les niveaux validés reviendront ici quand leur mémoire estimée passera sous 90 %.</p>';
   $('sndBtn').setAttribute('aria-pressed',S.snd);
+  $('micBtn').hidden=!MICTR.includes(S.track);$('micBtn').setAttribute('aria-pressed',!!S.mic);
   if(!run&&!qa)renderHome();
 }
 
@@ -1197,7 +1305,7 @@ function openLesson(){
 // Première visite d'un niveau : la leçon s'ouvre d'elle-même (pas par-dessus une autre fenêtre)
 function maybeLesson(){
   if(!lessonOf()||S.seen?.[S.track+':'+T().lv])return;
-  if($('dlg').open||$('lessonDlg').open||$('rankDlg').open||$('metroDlg').open)return;
+  if($('dlg').open||$('lessonDlg').open||$('rankDlg').open||$('metroDlg').open||$('micDlg').open)return;
   openLesson();
 }
 const lessonClose=go=>{closeSheet($('lessonDlg'));paused=false;if(run||qa)next();else if(go===true&&!infoMode)startStep(stepOf());else render()};
@@ -1233,7 +1341,7 @@ $('answers').addEventListener('click',e=>{
   if(melo()){if(b.dataset.s)meloKey(-2,b,+b.dataset.s);else if(b.dataset.i)meloKey(+b.dataset.i,b);return}
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
-addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||qa)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('lessonDlg').open||$('rankDlg').open||$('metroDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(arc&&k>=1&&k<=7){e.preventDefault();arcAnswer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`));return}if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
+addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||qa)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('lessonDlg').open||$('rankDlg').open||$('metroDlg').open||$('micDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(arc&&k>=1&&k<=7){e.preventDefault();arcAnswer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`));return}if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
 const changeLevel=()=>{arcStop();rhyStop();rq=null;stopQa();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
@@ -1262,7 +1370,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='19';
+const APP_VERSION='20';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
