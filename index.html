@@ -80,6 +80,8 @@ dialog::backdrop{background:#000a}
 #plist .del{color:var(--bad)}
 #plist input,#addF input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #addF{display:flex;gap:8px;margin-bottom:12px}
+.warn{color:var(--bad)}
+#bkMsg.ok{color:var(--acc)}#bkMsg.ko{color:var(--bad)}
 .dlgEnd{display:flex;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -121,6 +123,16 @@ dialog::backdrop{background:#000a}
     <h2>Notes à travailler</h2>
     <div id="weak"></div>
     <button id="reset">Remettre la progression à zéro</button>
+  </section>
+  <section>
+    <h2>Sauvegarde</h2>
+    <p class="muted" id="bkInfo"></p>
+    <div class="tools" style="flex-wrap:wrap">
+      <button id="bkSave">Créer une sauvegarde</button>
+      <button id="bkLoad">Restaurer…</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p id="bkMsg" aria-live="polite" style="margin:8px 0 0;font-size:15px"></p>
   </section>
 </aside>
 </main>
@@ -309,6 +321,63 @@ $('addF').addEventListener('submit',e=>{
   const id=newId();P.list.push({id,name:n});$('newName').value='';
   switchTo(id);closeDlg();
 });
+// ---- Sauvegarde dans un fichier ----
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const frDate=iso=>{const [y,m,d]=String(iso).split('-');return d&&m&&y?`${d}/${m}/${y}`:'date inconnue'};
+const msg=(t,c)=>{$('bkMsg').textContent=t;$('bkMsg').className=c||''};
+function bkInfo(){
+  const last=load('solfege-lastbackup');
+  if(!last){$('bkInfo').innerHTML='<span class="warn">Aucune sauvegarde pour l\'instant.</span>';return}
+  const days=Math.round((new Date(today())-new Date(last))/864e5);
+  $('bkInfo').innerHTML=`Dernière sauvegarde : ${frDate(last)}`+(days>=14?` — <span class="warn">pensez à en refaire une.</span>`:'');
+}
+$('bkSave').addEventListener('click',async()=>{
+  save();
+  const data={};P.list.forEach(p=>data[p.id]=load('solfege-p-'+p.id)||{});
+  const json=JSON.stringify({app:'solfege',format:1,date:today(),profiles:P,data},null,1);
+  const name=`solfege-sauvegarde-${today()}.json`;
+  const file=new File([json],name,{type:'application/json'});
+  let shared=false;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});shared=true}
+  }catch(e){if(e.name==='AbortError'){msg('Sauvegarde annulée.','ko');return}}
+  if(!shared){
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }
+  put('solfege-lastbackup',today());bkInfo();
+  msg(shared?'Sauvegarde envoyée : vérifiez qu\'elle est bien enregistrée (Fichiers sur iPhone, un dossier sur Android).':'Fichier '+name+' enregistré dans les téléchargements.','ok');
+});
+let pending=null,pendTimer=0;
+const unarm=()=>{pending=null;clearTimeout(pendTimer);$('bkLoad').textContent='Restaurer…'};
+$('bkLoad').addEventListener('click',()=>{
+  if(pending){ // 2e appui : on remplace
+    const b=pending;unarm();
+    P.list.forEach(p=>{try{localStorage.removeItem('solfege-p-'+p.id)}catch(e){}});
+    P=b.profiles;Object.entries(b.data).forEach(([id,d])=>put('solfege-p-'+id,d));
+    put('solfege-profiles',P);
+    loadS();last=null;render();renderProfiles();next();
+    msg('Sauvegarde restaurée.','ok');return;
+  }
+  $('bkFile').value='';$('bkFile').click();
+});
+$('bkFile').addEventListener('change',async()=>{
+  const f=$('bkFile').files[0];if(!f)return;
+  try{
+    const b=JSON.parse(await f.text());
+    if(b.app!=='solfege'||!Array.isArray(b.profiles?.list)||!b.data||typeof b.data!=='object')throw 0;
+    const list=b.profiles.list.filter(p=>p&&typeof p.id==='string'&&/^p[a-z0-9]+$/.test(p.id)).map(p=>({id:p.id,name:String(p.name||'Profil').slice(0,24)}));
+    if(!list.length)throw 0;
+    const cur=list.some(p=>p.id===b.profiles.cur)?b.profiles.cur:list[0].id;
+    const data={};list.forEach(p=>data[p.id]=b.data[p.id]&&typeof b.data[p.id]==='object'?b.data[p.id]:{});
+    unarm();pending={profiles:{cur,list},data};
+    $('bkLoad').textContent='Confirmer la restauration';
+    msg(`Sauvegarde du ${frDate(b.date)} : ${list.map(p=>p.name).join(', ')}. Elle remplacera les profils actuels. Appuyez sur « Confirmer la restauration ».`,'ko');
+    pendTimer=setTimeout(()=>{unarm();msg('')},30000);
+  }catch(e){unarm();msg('Ce fichier n\'est pas une sauvegarde valide de l\'application.','ko')}
+});
+try{navigator.storage?.persist?.()}catch(e){}
+bkInfo();
 render();renderProfiles();next();
 if(firstRun||P.list.length>1)openDlg();
 if(document.fonts)document.fonts.ready.then(draw);

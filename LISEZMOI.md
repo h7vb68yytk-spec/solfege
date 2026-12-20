@@ -51,7 +51,18 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
   en renommer ou en supprimer (la suppression demande deux appuis). Chaque profil garde sa propre progression.
   Quand il y a plusieurs profils, l'application demande « Qui joue ? » à l'ouverture.
 - La progression est enregistrée **sur le téléphone uniquement**, dans le stockage du navigateur.
-  Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue.
+  Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue :
+  faites des sauvegardes (ci-dessous).
+
+## Sauvegarde et restauration
+
+- **Créer une sauvegarde** (en bas de l'écran) produit un fichier `solfege-sauvegarde-AAAA-MM-JJ.json`
+  contenant tous les profils.
+  - iPhone : dans le menu qui s'ouvre, choisissez **Enregistrer dans Fichiers** (iCloud Drive ou « Sur mon iPhone »).
+  - Android : choisissez un dossier ou Google Drive ; selon le téléphone, le fichier va directement dans **Téléchargements**.
+- **Restaurer…** : choisissez le fichier, vérifiez la date et les profils affichés, puis appuyez sur
+  **Confirmer la restauration**. Les profils actuels sont **remplacés** par ceux de la sauvegarde.
+- L'application rappelle de refaire une sauvegarde quand la dernière date de plus de 14 jours.
 - Sur iPhone, Safari peut effacer les données d'un site non ouvert depuis longtemps.
   Une application ajoutée à l'écran d'accueil n'est en principe pas concernée.
 
