@@ -8,6 +8,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'application |
+| `theorie.js` | Le module de théorie (niveaux et questions) |
 | `manifest.json` | Nom, icône et couleurs de l'application installée |
 | `sw.js` | Service worker : cache pour le fonctionnement hors ligne |
 | `fonts/` | Polices intégrées (Figtree, Noto Music) |
@@ -15,8 +16,11 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 
 ## Parcours et jeu
 
-- **Deux parcours**, chacun avec ses niveaux : **Noms des notes** (on nomme la note) et **Clavier**
-  (on touche la bonne touche d'un clavier d'une octave ; les repères écrits sur les touches disparaissent au fil des niveaux).
+- **Trois parcours**, chacun avec ses niveaux :
+  - **Noms** : on nomme la note lue sur la portée ;
+  - **Clavier** : on touche la bonne touche d'un clavier d'une octave (les repères écrits disparaissent au fil des niveaux) ;
+  - **Théorie** : questions à 4 choix (figures, durées, silences, équivalences, notes pointées, mesure, intervalles,
+    altérations, armures, puis révision générale). En cas d'erreur, une explication s'affiche.
 - **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
   plus 5 pour une réponse rapide.
 - **Étoiles** par niveau, calculées sur les 20 dernières réponses :
@@ -53,7 +57,7 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 
 1. Remplacez le ou les fichiers modifiés dans le dépôt GitHub.
 2. Augmentez le numéro de version à deux endroits : `VERSION` dans `sw.js` (`solfege-v4` devient `solfege-v5`)
-   et `APP_VERSION` dans `index.html` (`'4'` devient `'5'`).
+   et `APP_VERSION` dans `index.html`.
 3. Sur le téléphone, la nouvelle version s'affiche à l'ouverture suivante, s'il y a du réseau.
    Le numéro de version est indiqué en bas de l'écran ; le bouton **Rechercher une mise à jour** force la vérification.
 
