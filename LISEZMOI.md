@@ -20,6 +20,8 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 - **Trois parcours**, chacun avec ses niveaux :
   - **Noms** : on nomme la note lue sur la portée ;
   - **Clavier** : on touche la bonne touche d'un clavier d'une octave (les repères écrits disparaissent au fil des niveaux) ;
+    à partir du niveau 7, le clavier passe à **deux octaves en mode paysage** : il faut jouer la note
+    **à la bonne hauteur** (octave exacte), puis avec **dièses et bémols** (touches noires) ;
   - **Théorie** : questions à 4 choix (figures, durées, silences, équivalences, notes pointées, mesure, intervalles,
     altérations, armures, puis révision générale). En cas d'erreur, une explication s'affiche.
 - **Leçons** : chaque niveau a sa leçon courte (explication, illustration, astuce). Elle s'ouvre automatiquement
@@ -72,6 +74,11 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 - **Profil super testeur** : dans « Qui joue ? », touchez **Modifier** puis **Créer un profil super testeur**.
   Ce profil a tous les niveaux des trois parcours débloqués, pour essayer n'importe quel exercice
   sans toucher à la progression des autres profils.
+- **Tourner le téléphone** : les niveaux 7 à 12 du parcours Clavier demandent le mode paysage.
+  En portrait, un message « Tournez le téléphone » s'affiche. Sur iPhone, vérifiez que le verrouillage
+  de l'orientation est désactivé (Centre de contrôle).
+- **Numérotation des octaves** : l'application suit l'usage français, où le Do du milieu du piano
+  s'appelle **Do3** (il est noté C4 dans les pays anglophones).
 - La progression est enregistrée **sur le téléphone uniquement**, dans le stockage du navigateur.
   Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue :
   faites des sauvegardes (ci-dessous).

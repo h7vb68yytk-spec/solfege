@@ -34,13 +34,18 @@
     return svg(W, s, 20, 200);
   }
   // Clavier de 2 octaves. lab(i) renvoie l'étiquette de la touche blanche i (0 = Do), hi(i) la surligne
-  function piano(labf = i => NAMES[i % 7], hi = () => false, extra = '') {
-    const w = 24, H = 110, W = 14 * w;
+  // blab(i) / bhi(i) : étiquette et surlignage de la touche noire située à droite de la blanche i
+  function piano(labf = i => NAMES[i % 7], hi = () => false, extra = '', blab = null, bhi = () => false) {
+    const w = 24, H = 110, W = 14 * w, top = blab ? 18 : 0;
     let s = '';
     for (let i = 0; i < 14; i++) s += `<rect x="${i * w}" y="0" width="${w}" height="${H}" rx="3" fill="${hi(i) ? ACC : '#fbfbf8'}" stroke="#9a9aa3"/>` +
       `<text x="${i * w + w / 2}" y="${H - 9}" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="11" fill="${hi(i) ? '#fff' : '#15161a'}">${labf(i) || ''}</text>`;
-    for (let o = 0; o < 2; o++) for (const k of [0, 1, 3, 4, 5]) { const x = (o * 7 + k + 1) * w - 7; s += `<rect x="${x}" y="0" width="14" height="${H * .6}" rx="2" fill="#17181c"/>`; }
-    return `<svg viewBox="-2 -2 ${W + 4} ${H + 4 + (extra ? 22 : 0)}" role="img" style="width:100%;max-width:440px">${s}${extra}</svg>`;
+    for (let o = 0; o < 2; o++) for (const k of [0, 1, 3, 4, 5]) {
+      const i = o * 7 + k, x = (i + 1) * w - 7;
+      s += `<rect x="${x}" y="0" width="14" height="${H * .6}" rx="2" fill="${bhi(i) ? ACC : '#17181c'}"/>`;
+      if (blab && blab(i)) s += `<text x="${x + 7}" y="-6" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="10" fill="${bhi(i) ? ACC : INK}">${blab(i)}</text>`;
+    }
+    return `<svg viewBox="-2 ${-2 - top} ${W + 4} ${H + 4 + top + (extra ? 22 : 0)}" role="img" style="width:100%;max-width:440px">${s}${extra}</svg>`;
   }
   const fig = (k, x, dot) => D.fig(k, x, 3, dot);
   const tip = t => `<p class="tip">${t}</p>`;
@@ -123,7 +128,36 @@
     { t: 'Au chrono', h:
       P('4 secondes par note. Gardez le regard sur la partition et repérez les touches par les groupes de noires, sans chercher les noms.') +
       F(piano(() => '', i => isDo(i) || isFa(i))) +
-      tip('Objectif : garder l’œil sur la partition pendant que la main trouve la touche grâce aux repères.') }
+      tip('Objectif : garder l’œil sur la partition pendant que la main trouve la touche grâce aux repères.') },
+    { t: 'Jouer à la bonne hauteur', h:
+      P('Jusqu’ici, n’importe quel Do convenait. Désormais, il faut la touche <b>exacte</b> : le clavier passe à <b>deux octaves</b>. Sur un téléphone, <b>tournez-le à l’horizontale</b>.') +
+      P('Le Do écrit sous la portée en clé de sol, sur une ligne supplémentaire, est le <b>Do du milieu</b> du piano. En France, on l’appelle <b>Do3</b> (C4 en notation anglo-saxonne). Chaque Do ouvre une nouvelle octave : Do3, Ré3… Si3, puis Do4.') +
+      F(notes('G', [{ d: N('C', 4), t: 'Do3', hi: 1 }, N('E', 4), N('G', 4), N('B', 4), { d: N('C', 5), t: 'Do4', hi: 1 }, N('E', 5), N('G', 5)], 34)) +
+      F(piano(i => i % 7 === 0 ? 'Do' + (3 + i / 7) : '', isDo)) +
+      tip('Le Do4 est dans le 3e interligne : une octave au-dessus du Do du milieu.') },
+    { t: 'Les octaves graves', h:
+      P('En clé de fa, on joue à <b>gauche</b> du Do du milieu. La ligne des deux points de la clé est <b>Fa2</b> ; le Do du milieu (Do3) est juste au-dessus de la portée.') +
+      F(notes('F', [{ d: N('C', 2), t: 'Do1', hi: 1 }, N('E', 2), N('G', 2), { d: N('C', 3), t: 'Do2', hi: 1 }, { d: N('F', 3), t: 'Fa2' }, N('A', 3), { d: N('C', 4), t: 'Do3' }], 34)) +
+      F(piano(i => i % 7 === 0 ? 'Do' + (1 + i / 7) : '', isDo)) +
+      tip('Ici, le clavier va de Do1 à Si2. Repérez d’abord dans quelle octave est la note, puis la touche.') },
+    { t: 'Autour du Do du milieu', h:
+      P('Les deux clés se rejoignent au <b>Do3</b>. Il s’écrit sous la portée en clé de sol, et au-dessus en clé de fa : c’est la <b>même touche</b>.') +
+      F(notes('G', [{ d: N('C', 4), t: 'Do3', hi: 1 }, N('D', 4), N('E', 4)], 50), 'En clé de sol') +
+      F(notes('F', [N('A', 3), N('B', 3), { d: N('C', 4), t: 'Do3', hi: 1 }], 50), 'En clé de fa') +
+      F(piano(i => i === 7 ? 'Do3' : '', i => i === 7)) +
+      tip('Seul Do3 est indiqué sur le clavier : à gauche, les notes de la clé de fa ; à droite, celles de la clé de sol.') },
+    { t: 'Les dièses', h:
+      P('Un <b>dièse ♯</b> monte la note d’un <b>demi-ton</b> : on joue la touche <b>juste à droite</b>. Pour Do, Ré, Fa, Sol et La, c’est une touche noire.') +
+      F(piano(i => NAMES[i % 7], () => false, '', i => NAMES[i % 7] + '♯', i => i < 7)) +
+      tip('Le nom de la touche noire vient de sa voisine blanche de gauche : la noire à droite de Fa est Fa♯.') },
+    { t: 'Les bémols', h:
+      P('Un <b>bémol ♭</b> descend la note d’un <b>demi-ton</b> : on joue la touche <b>juste à gauche</b>.') +
+      F(piano(i => NAMES[i % 7], () => false, '', i => NAMES[(i + 1) % 7] + '♭', i => i < 7)) +
+      tip('Chaque touche noire a donc deux noms : celle entre Do et Ré est à la fois <b>Do♯</b> et <b>Ré♭</b>.') },
+    { t: 'Dièses et bémols mélangés', h:
+      P('Dièses et bémols arrivent maintenant au hasard, avec 5 secondes par note. Lisez d’abord la note, puis l’altération : <b>♯ à droite</b>, <b>♭ à gauche</b>.') +
+      F(piano(i => NAMES[i % 7], () => false, '', i => [NAMES[i % 7] + '♯', '', NAMES[(i + 1) % 7] + '♭'][Math.floor(i / 7) * 2], i => true)) +
+      tip('Deux noms pour une même touche (Do♯ et Ré♭, Fa♯ et Sol♭…) : on parle de notes <b>enharmoniques</b>.') }
   ];
 
   // ---------------- Parcours « Théorie » ----------------
