@@ -66,6 +66,9 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 - **Plusieurs utilisateurs :** touchez le prénom en haut à droite pour changer de profil, en ajouter,
   en renommer ou en supprimer (la suppression demande deux appuis). Chaque profil garde sa propre progression.
   Quand il y a plusieurs profils, l'application demande « Qui joue ? » à l'ouverture.
+- **Profil super testeur** : dans « Qui joue ? », touchez **Modifier** puis **Créer un profil super testeur**.
+  Ce profil a tous les niveaux des trois parcours débloqués, pour essayer n'importe quel exercice
+  sans toucher à la progression des autres profils.
 - La progression est enregistrée **sur le téléphone uniquement**, dans le stockage du navigateur.
   Si vous désinstallez l'application ou videz les données de Safari ou Chrome, elle est perdue :
   faites des sauvegardes (ci-dessous).

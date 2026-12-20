@@ -478,7 +478,7 @@ $('reset').addEventListener('click',e=>{
   S=fresh();armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='7';
+const APP_VERSION='8';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -495,6 +495,7 @@ const av=p=>`<span class="av" style="background:${col(p.id)}" aria-hidden="true"
 const curP=()=>P.list.find(p=>p.id===P.cur);
 function sumP(d){
   const t=d.tr;if(!t)return`Noms : niveau ${(d.lv||0)+1}`;
+  if(d.tester)return`Tous les niveaux débloqués · ${fmt(d.pts||0)} pts`;
   return`Noms ${(t.noms?.lv||0)+1} · Clavier ${(t.clavier?.lv||0)+1} · Théorie ${(t.theorie?.lv||0)+1} · ${fmt(d.pts||0)} pts`;
 }
 function renderProfiles(){
@@ -505,7 +506,7 @@ function renderProfiles(){
       (P.list.length>1?`<button class="del" data-del="${p.id}">${delArm===p.id?'Confirmer ?':'Supprimer'}</button>`:'')+`</div></li>`;
     const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
     return`<li><button class="row" data-id="${p.id}" ${p.id===P.cur?'aria-current="true"':''}>${av(p)}<span class="nm">${esc(p.name)}<small>${sumP(d)}</small></span>${p.id===P.cur?'<span class="ck" aria-label="profil actif">✓</span>':''}</button></li>`;
-  }).join('');
+  }).join('')+(editMode?`<li><button class="row" id="mkTester"><span class="av" style="background:var(--soft)" aria-hidden="true">★</span><span class="nm">Créer un profil super testeur<small>Tous les niveaux des 3 parcours débloqués</small></span></button></li>`:'');
   $('addF').hidden=editMode;
 }
 function openDlg(){editMode=false;delArm=null;renderProfiles();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}$('dlg').focus()}
@@ -520,6 +521,13 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()}); // ap
 $('edit').addEventListener('click',()=>{editMode=!editMode;delArm=null;renderProfiles()});
 $('plist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.id==='mkTester'){
+    const id=newId(),d=fresh();d.tester=true;
+    for(const k in TRACKS)d.tr[k]=Object.assign(newTrack(),{open:TRACKS[k].levels.length});
+    const n=P.list.filter(p=>/^Super testeur/.test(p.name)).length;
+    put('solfege-p-'+id,d);P.list.push({id,name:'Super testeur'+(n?' '+(n+1):'')});
+    editMode=false;switchTo(id);closeDlg();return;
+  }
   if(b.dataset.id){if(b.dataset.id!==P.cur)switchTo(b.dataset.id);closeDlg();return}
   if(b.dataset.del){
     const id=b.dataset.del;
