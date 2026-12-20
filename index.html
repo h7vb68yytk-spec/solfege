@@ -725,7 +725,7 @@ function answer(i,el,semi,m){
   if(qa){qaRes(ok,ok?450:curQ.why?2800:1600);return}
   run.res.push([ok?1:0,Math.round(t*10)/10]);renderDots();
   save();render();
-  const wait=ok?650:th?(curQ.why?3200:1800):1500;
+  const wait=ok?(micUse()?380:650):th?(curQ.why?3200:1800):1500;
   if(run.res.length>=run.n){const r=run;setTimeout(()=>{if(run===r)endRun()},wait+150)}
   else setTimeout(next,wait);
 }
@@ -924,7 +924,7 @@ $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer button');if(b){rankPer=b.dataset.p;renderRank()}});
 // ---- Piano réel : le micro écoute le piano et répond à la place des touches (Noms, Mélodies) ----
 const MICTR=['noms','melodies'],MIC_LAG=250,PCD={0:0,2:1,4:2,5:3,7:4,9:5,11:6},PCN=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
-const MIC_HINT="🎤 Jouez la note sur votre piano, dans n'importe quelle octave, une note à la fois et sans pédale. Les touches à l'écran restent utilisables. Le son de l'application est coupé pendant l'écoute.";
+const MIC_HINT="🎤 Jouez la note sur votre piano, dans n'importe quelle octave, une note à la fois et sans pédale. Pour rejouer la même note, relâchez bien la touche avant. Les touches à l'écran restent utilisables. Le son de l'application est coupé pendant l'écoute.";
 let mic=null,micBusy=false,micCalib=null;
 const micUse=()=>!!S.mic&&!!mic&&MICTR.includes(S.track)&&!arc&&LV().kb==null;
 const micLag=()=>S.mic&&MICTR.includes(S.track)?MIC_LAG:0;
@@ -970,7 +970,7 @@ function micTick(){
     const tr=mic.st.getAudioTracks()[0];
     $('micDiag').textContent=`Diagnostic : son ${ctx?.state==='running'?'actif':ctx?.state||'?'} · ${ctx?.sampleRate||'?'} Hz · micro ${tr?.readyState==='live'?(tr.muted?'coupé par le système':'ouvert'):'fermé'} · niveau max ${(mic.max*1000).toFixed(1)}`;
     if(mic.max===0&&performance.now()-mic.t0>2500&&!micCalib)micMsg("Le micro ne transmet aucun son. Fermez l'application (balayage vers le haut), rouvrez-la et réessayez ; vérifiez aussi Réglages › Confidentialité › Micro.",'ko');
-    if(ev.midi!=null&&mic.det.st.stable>=2){$('micNote').textContent=micName(ev.midi);$('micCents').textContent=Math.abs(ev.cents)<6?'juste':`${ev.cents>0?'+':'−'}${Math.round(Math.abs(ev.cents))} cents`}
+    if(ev.midi!=null&&mic.det.st.votes.filter(v=>v===ev.midi).length>=2){$('micNote').textContent=micName(ev.midi);$('micCents').textContent=Math.abs(ev.cents)<6?'juste':`${ev.cents>0?'+':'−'}${Math.round(Math.abs(ev.cents))} cents`}
     if(micCalib)return micCalStep(ev);
     return;
   }
@@ -997,9 +997,9 @@ function micCalStep(ev){
   const k=micCalib,st=mic.det.st;
   if(k.phase==='silence'){k.rms.push(ev.rms);
     if(performance.now()-k.t>2000){const r=k.rms.sort((a,b)=>a-b),p90=r[Math.floor(r.length*.9)]||0;
-      st.gate=Math.max(.004,Math.min(.05,p90*3));k.phase='do';micMsg('Réglage 2/2 : jouez 3 fois le Do du milieu (Do3), une note à la fois.')}
+      st.gate=Math.max(.0025,Math.min(.05,p90*3));k.phase='do';micMsg('Réglage 2/2 : jouez 3 fois le Do du milieu (Do3), une note à la fois.')}
     return}
-  if(ev.midi!=null&&st.stable>=3&&pcOf(ev.midi)===0)k.cents.push(ev.cents);
+  if(ev.midi!=null&&pcOf(ev.midi)===0&&st.votes.filter(v=>v!=null&&pcOf(v)===0).length>=3)k.cents.push(ev.cents);
   if(ev.note!=null){
     if(pcOf(ev.note)!==0){micMsg(`On attend un Do (vous avez joué ${micName(ev.note)}). Jouez le Do du milieu.`,'ko');return}
     k.n++;micMsg(`Do entendu ${k.n}/3…`,'ok');
@@ -1400,7 +1400,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='24';
+const APP_VERSION='25';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
