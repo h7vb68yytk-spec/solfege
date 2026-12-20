@@ -137,6 +137,41 @@ button.row:active,button.row:hover{background:var(--card)}
 #lessonDlg .eq{margin:6px auto;border-collapse:collapse;font-size:16px}
 #lessonDlg .eq td{padding:3px 8px}
 #lessonDlg .kicker{font-size:14px;color:var(--soft);margin:0 20px}
+#home{display:grid;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.card h3{margin:0 0 4px;font-size:19px}
+.card p{margin:4px 0}
+.go{background:var(--acc);color:light-dark(#fff,#0b0c0e);border:0;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns .go{min-height:50px;padding:0 22px;font-size:17px}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative}
+.path li{position:relative}
+.path li+li::before{content:'';position:absolute;top:22px;right:calc(50% + 24px);width:calc(100% - 42px);height:3px;background:var(--line);border-radius:2px}
+.path li.done+li::before{background:var(--acc)}
+.path button{width:100%;border:0;background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.2;color:var(--soft)}
+.path .c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--card);border:2px solid var(--line);color:var(--soft)}
+.path .done .c{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0b0c0e)}
+.path .sel button{color:var(--ink);font-weight:600}
+.path .sel .c{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);border-color:var(--acc);color:var(--ink)}
+.path .done.sel .c{color:light-dark(#fff,#0b0c0e)}
+.path button:disabled{opacity:.5;cursor:default}
+.res{border:2px solid var(--acc);animation:win .7s ease-out}
+.res.ko{border-color:var(--bad)}
+.res .big{margin:4px 0}
+.revs{display:grid;gap:6px;margin-top:8px}
+.revs button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;width:100%;background:var(--bg)}
+.revs small{color:var(--soft)}
+.mem{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
+.mem.due{color:var(--bad)}
+.lvr{display:flex;align-items:center;gap:8px}
+#tabs button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:6px;vertical-align:middle}
+#runbar{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+#runbar[hidden],#home[hidden],[hidden]{display:none!important}
+#runT{font-weight:600;font-size:15px;white-space:nowrap}
+#dots{flex:1;display:flex;gap:4px;align-items:center}
+#dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+#dots i.ok{background:var(--acc)}#dots i.ko{background:var(--bad)}#dots i.cur{background:var(--soft)}
+#quit{flex:none}
 @media(max-width:600px){
   header div{padding-block:10px;flex-wrap:nowrap;align-items:center}
   h1{font-size:24px}
@@ -165,10 +200,13 @@ body.rot #piano{visibility:hidden}
   body.two .top .tools button{min-height:34px}
   body.two .lv small{display:none}
   body.two #scorebar{margin:0}
+  body.two #runbar{margin:0 0 4px}
+  body.two #quit{width:30px;min-height:30px;font-size:18px}
+  body.two .lessonLink{margin-left:10px}
   body.two #pts{font-size:17px}
-  body.two #staff{height:30vh;width:auto;margin:0 auto}
+  body.two #staff{height:24vh;width:auto;margin:0 auto}
   body.two #fb{margin:2px 0;min-height:22px;font-size:16px}
-  body.two #piano.two{height:40vh}
+  body.two #piano.two{height:36vh}
 }
 @media(max-width:360px){.top{flex-wrap:wrap}h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -188,6 +226,8 @@ body.rot #piano{visibility:hidden}
     </div>
   </div>
   <div id="scorebar"><span id="pts">0</span><span>pts</span><span id="combo" hidden></span><span class="stars" id="lvStars"></span></div>
+  <div id="home"></div>
+  <div id="runbar" hidden><span id="runT"></span><span id="dots"></span><button id="quit" class="x" aria-label="Arrêter l'exercice" title="Arrêter l'exercice">×</button></div>
   <div id="stage"><div id="q"></div><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="raceInfo" hidden><span id="raceLeft"></span><span id="raceOk"></span></div><div id="timer"></div></div>
   <div id="fb" aria-live="polite"></div>
   <div id="answers"></div>
@@ -211,7 +251,7 @@ body.rot #piano{visibility:hidden}
 </dialog>
 <aside>
   <section>
-    <h2>Maîtrise du niveau</h2>
+    <h2>Progression du niveau</h2>
     <div class="big" id="acc">–</div>
     <div class="bar"><i id="accBar" style="width:0"></i></div>
     <div class="crit" id="crit"></div>
@@ -219,6 +259,11 @@ body.rot #piano{visibility:hidden}
   <section>
     <h2>Niveaux</h2>
     <ol id="levels"></ol>
+  </section>
+  <section>
+    <h2>Révisions</h2>
+    <div id="revAside"></div>
+    <button class="lessonLink" id="memInfo2">La courbe de l'oubli : comment ça marche ?</button>
   </section>
   <section>
     <h2>Notes à travailler</h2>
@@ -274,7 +319,10 @@ const TRACKS={
   {t:'Dièses et bémols, chrono',s:'5 secondes par note',r:[['G',28,41]],kb:28,acc:'sf',lab:'mid',lim:5}]},
  theorie:{levels:window.THEORY.levels,dlim:8}
 };
-const WIN=20,NEED=18,SLOW=5,WEIGHT=[0,16,8,4,2,1],RACE=60;
+const SLOW=5,WEIGHT=[0,16,8,4,2,1],RACE=60;
+// Chaque niveau : 3 exercices courts, puis un bilan qui ouvre le niveau suivant.
+const EX_N=8,EX_OK=6,BIL_N=12,REV_N=10,DAY=864e5;
+const STEPS=[{t:'Exercice 1',s:'Découverte'},{t:'Exercice 2',s:'Entraînement'},{t:'Exercice 3',s:'Rapidité'},{t:'Bilan',s:'Validation'}];
 const notesOf=L=>L.r.flatMap(([c,a,b])=>Array.from({length:b-a+1},(_,i)=>a+i).flatMap(d=>[c+d,
   ...(L.acc?.includes('s')&&[0,1,3,4,5].includes(d%7)?[c+d+'s']:[]),
   ...(L.acc?.includes('f')&&[1,2,4,5,6].includes(d%7)?[c+d+'f']:[])]));
@@ -283,8 +331,8 @@ const pk=k=>{const m=/^([GF])(\d+)([sf]?)$/.exec(k);return m&&{c:m[1],d:+m[2],a:
 const ACC={s:'♯',f:'♭',' ':''};
 const octFR=d=>Math.floor(d/7)-1; // notation française : le Do du milieu est Do3
 const nameOf=(n,oct)=>NAMES[n.d%7]+ACC[n.a||' ']+(oct?octFR(n.d):'');
-const newTrack=()=>({lv:0,open:1,hist:{},stars:{},best:{}});
-const fresh=()=>({track:'noms',tr:{noms:newTrack(),clavier:newTrack()},box:{},st:{},snd:true,pts:0});
+const newTrack=()=>({lv:0,open:1,hist:{},stars:{},best:{},ex:{},bil:{}});
+const fresh=()=>({track:'noms',tr:{noms:newTrack(),clavier:newTrack()},box:{},st:{},snd:true,pts:0,mem:{},memInit:1});
 // Ancien format (un seul parcours) → parcours « Noms » ; les niveaux déjà passés reçoivent 1 étoile.
 function migrate(d){
   if(!d.tr){
@@ -295,7 +343,17 @@ function migrate(d){
   for(const k in TRACKS)d.tr[k]=Object.assign(newTrack(),d.tr[k]||{});
   if(!TRACKS[d.track])d.track='noms';
   if(d.tester)for(const k in TRACKS)d.tr[k].open=TRACKS[k].levels.length; // le super testeur suit les nouveaux niveaux
-  d.pts=d.pts||0;
+  for(const k in TRACKS){const t=d.tr[k];TRACKS[k].levels.forEach((l,i)=>{
+    if(t.stars[i]>0||d.tester)t.ex[i]=Math.max(t.ex[i]||0,3); // niveaux déjà validés : exercices acquis
+  })}
+  d.pts=d.pts||0;d.mem=d.mem||{};
+  // Première fois avec la courbe de l'oubli : les notions déjà travaillées des niveaux validés entrent en mémoire.
+  if(!d.memInit){
+    const now=Date.now();
+    for(const k in TRACKS)TRACKS[k].levels.forEach((l,i)=>{if(!(d.tr[k].stars[i]>0))return;
+      (l.items||notesOf(l)).forEach(key=>{if(d.st?.[key]){const id=k+':'+key,m=d.mem[id];d.mem[id]={s:2,t:now,lv:Math.max(i,m?.lv??0)}}})});
+    d.memInit=1;
+  }
   return d;
 }
 // Profils : la liste est dans 'solfege-profiles', la progression de chacun dans 'solfege-p-<id>'.
@@ -315,22 +373,19 @@ loadS();
 const save=()=>put('solfege-p-'+P.cur,S);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i);
-const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,LV=()=>LVS()[T().lv];
+const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,vlv=()=>run?.lv??T().lv,LV=()=>LVS()[vlv()];
 const piano=()=>S.track==='clavier',theo=()=>S.track==='theorie';
 const limOf=L=>L.lim||L.med||TRACKS[S.track].dlim||SLOW;
 const fmt=n=>n.toLocaleString('fr-FR');
-let curQ=null,cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,race=null,paused=false;
+let curQ=null,cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,race=null,paused=false,run=null,lastRes=null,sel=null;
 
 const label=k=>{const n=pk(k);if(!n)return window.THEORY.label(k);return nameOf(n,true)+(n.c=='G'?' (sol)':' (fa)')};
 const starHTML=n=>`<span class="stars" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 
 function pick(){
-  const cl=T().lv,L=LVS()[cl];let lv=cl;
-  if(!race&&lv>0&&Math.random()<.2)lv=Math.floor(Math.random()*lv); // révision entrelacée
-  const Lp=LVS()[lv];let pool=(Lp.items||notesOf(Lp)).filter(k=>k!==last);
-  // Niveau à deux octaves : on ne révise que des notes jouables sur le clavier affiché
-  if(L.kb!=null&&lv!==cl){const lo=midiOf(L.kb),hi=midiOf(L.kb+13);pool=pool.filter(k=>{const n=pk(k),m=midiOf(n.d)+(n.a=='s'?1:n.a=='f'?-1:0);return m>=lo&&m<=hi})}
-  if(!pool.length)pool=(L.items||notesOf(L)).filter(k=>k!==last);
+  if(run?.items)return run.items[run.res.length];
+  const L=LV();let pool=(L.items||notesOf(L)).filter(k=>k!==last);
+  if(!pool.length)pool=L.items||notesOf(L);
   const w=pool.map(k=>WEIGHT[S.box[k]||1]);
   let x=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}
@@ -392,13 +447,14 @@ function renderAnswers(){
 }
 
 function next(){
-  if(paused||rotPaused)return;
+  if(paused||rotPaused||(!run&&!race))return;
   cur=pick();last=cur;busy=false;
   if(theo()){curQ=window.THEORY.gen(cur);$('choices').innerHTML=curQ.choices.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}
   $('fb').textContent='';$('fb').className='';
   document.querySelectorAll('#answers .ok,#answers .ko').forEach(b=>b.classList.remove('ok','ko'));
   draw();t0=performance.now();
   if(race)return;
+  renderDots();
   cancelAnimationFrame(raf);$('timer').style.width='0';
   const lim=LV().lim;
   if(lim){const tick=()=>{const e=(performance.now()-t0)/1000;$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim)answer(-1);else raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
@@ -420,7 +476,7 @@ const midiOf=(d,semi)=>12*(Math.floor(d/7)+1)+(semi??SEMI[d%7]);
 // i : degré choisi (0 = Do … 6 = Si), -1 = temps écoulé, -2 = touche noire. el : bouton touché.
 // m : hauteur MIDI de la touche (niveaux « octave exacte »).
 function answer(i,el,semi,m){
-  if(busy||paused||rotPaused)return;busy=true;cancelAnimationFrame(raf);
+  if(busy||paused||rotPaused||(!run&&!race))return;busy=true;cancelAnimationFrame(raf);
   const th=theo(),n=th?null:pk(cur),d=th?0:n.d,exact=LV().kb!=null,target=th?0:midiOf(d)+(n.a=='s'?1:n.a=='f'?-1:0);
   const good=th?curQ.ans:d%7,ok=exact?m===target:i===good,t=(performance.now()-t0)/1000,lim=limOf(LV());
   const st=S.st[cur]=(S.st[cur]||[0,0]);st[1]++;if(ok)st[0]++;
@@ -437,51 +493,158 @@ function answer(i,el,semi,m){
   $('fb').className=ok?'ok':'ko';
   const goodName=th?curQ.choices[good]:nameOf(n,exact);
   $('fb').textContent=ok?(th?'Juste':goodName)+` — ${t.toFixed(1)} s`:(i===-1?'Temps écoulé — ':'')+(th?`Réponse : ${goodName}`+(curQ.why?` · ${curQ.why}`:''):`C'était ${goodName}`);
+  if(!(hint&&ok))memUpd(cur,ok,vlv());
   if(race){ok?race.ok++:race.ko++;save();render();setTimeout(next,ok?220:th?1600:700);return}
-  const h=T().hist[T().lv]=(T().hist[T().lv]||[]);h.push([ok?1:0,Math.round(t*10)/10]);if(h.length>WIN)h.shift();
-  const won=check();save();render();
-  setTimeout(next,won?1800:ok?650:th?(curQ.why?3200:1800):1500);
+  run.res.push([ok?1:0,Math.round(t*10)/10]);renderDots();
+  save();render();
+  const wait=ok?650:th?(curQ.why?3200:1800):1500;
+  if(run.res.length>=run.n){const r=run;setTimeout(()=>{if(run===r)endRun()},wait+150)}
+  else setTimeout(next,wait);
 }
 
-function stats(lv){
-  const h=T().hist[lv]||[],n=h.length,ok=h.reduce((a,x)=>a+x[0],0),ts=h.map(x=>x[1]).sort((a,b)=>a-b);
-  return{n,ok,med:n?ts[Math.floor(n/2)]:0,lim:limOf(LVS()[lv])};
+const median=a=>{const ts=a.map(x=>x[1]).sort((x,y)=>x-y);return ts.length?ts[Math.floor(ts.length/2)]:0};
+const fr=x=>String(x).replace('.',',');
+// Étoiles du bilan (12 questions) : ★ = 10 justes et temps médian sous la limite ; ★★ = 11 et rapide ; ★★★ = 12 et très rapide.
+function starsOf(ok,med,lim){
+  if(ok===BIL_N&&med<=lim*.5)return 3;
+  if(ok>=BIL_N-1&&med<=lim*.75)return 2;
+  if(ok>=BIL_N-2&&med<=lim)return 1;
+  return 0;
 }
-// Étoiles sur les 20 dernières réponses : ★ = maîtrise ; ★★ = 19 justes et rapide ; ★★★ = sans faute et très rapide.
-function starsOf(s){
-  if(s.n<WIN||s.ok<NEED||s.med>s.lim)return 0;
-  if(s.ok===WIN&&s.med<=s.lim*.5)return 3;
-  if(s.ok>=19&&s.med<=s.lim*.75)return 2;
-  return 1;
+// ---- Mémoire : courbe de l'oubli (Ebbinghaus) et répétition espacée ----
+// Chaque notion a une « stabilité » s (en jours) : la durée au bout de laquelle la mémoire estimée tombe à 90 %.
+// Rappel estimé R = 0,9^(jours écoulés / s). Réponse juste espacée : s ×2,5 ; erreur : s ×0,3.
+const memR=m=>Math.pow(.9,(Date.now()-m.t)/DAY/m.s);
+function memUpd(k,ok,lv){
+  const id=S.track+':'+k,now=Date.now(),m=S.mem[id];
+  if(!m){S.mem[id]={s:ok?1:.5,t:now,lv};return}
+  const el=(now-m.t)/DAY;
+  if(ok){if(el>=m.s*.5)m.s=Math.min(365,m.s*(el>=m.s?2.5:1.8));else if(m.s<1)m.s=Math.min(1,m.s+.25)} // réussites rapprochées : remonte jusqu'à 1 jour
+  else m.s=Math.max(.25,m.s*.3);
+  m.t=now;m.lv=Math.max(m.lv,lv);
 }
-function check(){
-  const tr=T(),lv=tr.lv,n=starsOf(stats(lv)),prev=tr.stars[lv]||0;
-  if(n<=prev)return false;
-  tr.stars[lv]=n;S.pts+=100*(n-prev);
-  let m=`${'★'.repeat(n)} Niveau réussi ! +${100*(n-prev)} pts`;
-  if(tr.open===lv+1&&tr.open<LVS().length){tr.open++;m+=` · le niveau ${tr.open} est ouvert`}
-  setTimeout(()=>{$('fb').className='ok';$('fb').textContent=m},10);
-  $('stage').classList.remove('win');void $('stage').offsetWidth;$('stage').classList.add('win');
-  return true;
+const memList=(tk,lv)=>Object.entries(S.mem).filter(([id,m])=>id.startsWith(tk+':')&&m.lv===lv).map(([id,m])=>({k:id.slice(tk.length+1),m,r:memR(m)}));
+function lvMem(tk,lv){const l=memList(tk,lv);return{n:l.length,due:l.filter(x=>x.r<.9).length,r:l.length?l.reduce((a,x)=>a+x.r,0)/l.length:1,l}}
+function dueLevels(tk){
+  const tr=S.tr[tk],out=[];
+  TRACKS[tk].levels.forEach((l,i)=>{if(!(tr.stars[i]>0))return;const m=lvMem(tk,i);if(m.due)out.push({lv:i,...m})});
+  return out;
 }
+const inDays=t=>{const d=(t-Date.now())/DAY;return d<.75?'dans quelques heures':d<1.5?'demain':`dans ${Math.round(d)} jours`};
 
+function renderDots(){
+  if(!run)return;
+  const n=run.res.length;
+  $('dots').innerHTML=Array.from({length:run.n},(_,i)=>`<i class="${i<n?(run.res[i][0]?'ok':'ko'):i===n?'cur':''}"></i>`).join('');
+  $('runT').textContent=(run.kind==='rev'?'Révision':STEPS[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
+}
+function setView(){
+  const play=!!(run||race);
+  $('home').hidden=play;['stage','fb','answers','hintTxt'].forEach(i=>$(i).hidden=!play);
+  $('runbar').hidden=!run;
+  $('raceBtn').hidden=!!run;
+  $('hintBtn').hidden=theo()||run?.kind==='bil';
+}
+function stepOf(){const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0;return Math.min(ex,3)}
+function startStep(k){
+  const lv=T().lv;lastRes=null;
+  if(k===3){hint=false;$('hintBtn').setAttribute('aria-pressed','false')}
+  run={kind:k===3?'bil':'ex',k,lv,n:k===3?BIL_N:EX_N,res:[],pts0:S.pts};
+  combo=0;last=null;begin();
+}
+function startReview(lv){
+  const l=memList(S.track,lv).sort((a,b)=>a.r-b.r);if(!l.length)return;
+  const n=Math.min(REV_N,Math.max(l.length,6)),items=[];
+  for(let i=0;items.length<n;i++)items.push(l[i%l.length].k);
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+  for(let i=1;i<items.length;i++)if(items[i]===items[i-1]){const j=items.findIndex((x,q)=>q>i&&x!==items[i]&&items[q-1]!==x&&items[q+1]!==items[i-1]);if(j>0)[items[i],items[j]]=[items[j],items[i]]}
+  lastRes=null;run={kind:'rev',k:0,lv,n,items,res:[],pts0:S.pts};combo=0;last=null;begin();
+}
+function begin(){stopRace();renderAnswers();setView();rotPaused=false;applyRotate();render();renderDots();next();scrollTo({top:0,behavior:'smooth'})}
+function endRun(){
+  const r=run,tr=T(),L=LVS()[r.lv],ok=r.res.reduce((a,x)=>a+x[0],0),med=median(r.res),lim=limOf(L);
+  run=null;cancelAnimationFrame(raf);
+  const res={kind:r.kind,k:r.k,lv:r.lv,ok,n:r.n,med};
+  if(r.kind==='ex'){
+    res.pass=ok>=EX_OK&&(r.k<2||med<=lim);res.lim=lim;
+    if(res.pass&&(tr.ex[r.lv]||0)<=r.k){tr.ex[r.lv]=r.k+1;S.pts+=20;res.bonus=20}
+  }else if(r.kind==='bil'){
+    const n=starsOf(ok,med,lim),prev=tr.stars[r.lv]||0;res.stars=n;res.pass=n>0;res.lim=lim;
+    const b=tr.bil[r.lv];if(!b||ok>b.ok||(ok===b.ok&&med<b.med))tr.bil[r.lv]={ok,med};
+    if(n>prev){tr.stars[r.lv]=n;S.pts+=100*(n-prev);res.bonus=100*(n-prev);res.newStars=true}
+    if(n>0&&tr.open===r.lv+1&&tr.open<LVS().length){tr.open++;res.opened=tr.open}
+  }else{
+    S.pts+=30;res.bonus=30;res.pass=true;
+    const l=memList(S.track,r.lv);res.nextAt=l.length?Math.min(...l.map(x=>x.m.t+x.m.s*DAY)):0;
+  }
+  res.gain=S.pts-r.pts0;lastRes=res;sel=null;
+  save();setView();render();applyRotate();
+  scrollTo({top:0,behavior:'smooth'});
+}
+const stepDesc=k=>{
+  const lim=fr(limOf(LV())),kb=LV().kb!=null&&portraitMQ.matches?' Ce niveau se joue téléphone tourné (paysage).':'';
+  if(k===3)return`${BIL_N} questions, sans repère. ★ à ${BIL_N-2} bonnes réponses avec un temps médian de ${lim} s au plus ; ★★ à ${BIL_N-1} et plus rapide ; ★★★ sans faute et très rapide. Réussir le bilan ouvre le niveau suivant.`+kb;
+  return`${EX_N} questions, réussi à ${EX_OK} bonnes réponses`+(k===2?` avec un temps médian de ${lim} s au plus.`:'.')+[' Prenez votre temps.',' Les notions ratées reviennent plus souvent.',' Visez la vitesse.'][k]+kb;
+};
+function resHTML(r){
+  const L=LVS()[r.lv],med=r.n?fr(r.med):'–';
+  let h=`<div class="card res${r.pass?'':' ko'}">`;
+  if(r.kind==='rev'){
+    h+=`<h3>Révision terminée · niveau ${r.lv+1}</h3><div class="big">${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts</p>`+
+      (r.nextAt?`<p class="muted">Prochaine révision de ce niveau : ${inDays(r.nextAt)}. Les notions réussies tiendront plus longtemps ; celles ratées reviendront plus tôt.</p>`:'')+
+      `<div class="btns"><button class="go" data-act="home">Continuer</button></div>`;
+  }else if(r.kind==='ex'){
+    h+=`<h3>${STEPS[r.k].t} · ${r.pass?'réussi ✓':'pas encore'}</h3><div class="big">${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts</p>`;
+    if(!r.pass)h+=`<p class="muted">${r.ok<EX_OK?`Il faut ${EX_OK} bonnes réponses sur ${EX_N}.`:`Le score est bon ; il faut un temps médian de ${fr(r.lim)} s au plus.`} Les notions ratées reviendront plus souvent.</p>`;
+    h+=`<div class="btns">${r.pass?`<button class="go" data-act="step" data-k="${Math.min(r.k+1,3)}">${r.k===2?'Passer au bilan':'Exercice suivant'}</button><button data-act="step" data-k="${r.k}">Refaire</button>`:`<button class="go" data-act="step" data-k="${r.k}">Recommencer</button><button data-act="lesson">Revoir la leçon</button>`}</div>`;
+  }else{
+    h+=`<h3>Bilan · ${r.pass?'niveau validé':'pas encore validé'}</h3><div class="big">${r.pass?starHTML(r.stars):''} ${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts${r.newStars?' · nouvelle étoile':''}</p>`;
+    if(r.opened)h+=`<p>Le niveau ${r.opened} est ouvert. Ce niveau-ci reviendra en révision quand il commencera à s'effacer de la mémoire.</p>`;
+    if(!r.pass)h+=`<p class="muted">${r.ok<BIL_N-2?`Il faut ${BIL_N-2} bonnes réponses sur ${BIL_N}.`:`Le score est bon ; il faut un temps médian de ${fr(r.lim)} s au plus.`} Refaites un exercice pour vous entraîner, ou retentez le bilan.</p>`;
+    const nx=r.lv+1<LVS().length&&T().open>r.lv+1;
+    h+=`<div class="btns">${r.pass&&nx?`<button class="go" data-act="next">Niveau suivant</button><button data-act="step" data-k="3">Refaire le bilan</button>`:`<button class="go" data-act="step" data-k="3">${r.pass?'Refaire le bilan':'Retenter le bilan'}</button><button data-act="step" data-k="1">S'entraîner</button>`}</div>`;
+  }
+  return h+'</div>';
+}
+function renderHome(){
+  const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0,cs=sel??stepOf();
+  let h=lastRes&&lastRes.lv===lv||lastRes?.kind==='rev'?resHTML(lastRes):'';
+  const steps=STEPS.map((x,k)=>{const done=k<3?ex>k:st>0,open=k<=ex;
+    return`<li class="${done?'done':''}${k===cs?' sel':''}"><button data-act="pick" data-k="${k}" ${open?'':'disabled'} aria-label="${x.t}, ${x.s}${done?', réussi':open?'':', verrouillé'}"><span class="c">${done?(k===3?'★':'✓'):open?(k===3?'B':k+1):'🔒︎'}</span><span>${x.t}<br>${x.s}</span></button></li>`}).join('');
+  if(!lastRes||lastRes.kind==='rev'||lastRes.lv!==lv){
+    const done=cs<3?ex>cs:st>0;
+    h+=`<div class="card"><ol class="path">${steps}</ol></div><div class="card"><h3>${STEPS[cs].t} · ${STEPS[cs].s}${done?' ✓':''}</h3><p>${stepDesc(cs)}</p>`+
+      (cs===3&&tr.bil[lv]?`<p class="muted">Meilleur bilan : ${tr.bil[lv].ok}/${BIL_N}, temps médian ${fr(tr.bil[lv].med)} s.</p>`:'')+
+      `<div class="btns"><button class="go" data-act="step" data-k="${cs}">${done?'Refaire':'Commencer'}</button>`+
+      (st>0&&lv+1<LVS().length&&tr.open>lv+1?`<button data-act="next">Niveau suivant</button>`:'')+`</div></div>`;
+  }else h+=`<div class="card"><ol class="path">${steps}</ol></div>`;
+  const due=dueLevels(S.track);
+  if(due.length)h+=`<div class="card"><h3>Révisions conseillées</h3><p class="muted">Ces niveaux validés commencent à s'effacer de la mémoire : quelques questions suffisent pour les raffermir.</p><div class="revs">${due.slice(0,4).map(d=>`<button data-act="rev" data-lv="${d.lv}"><span>Niveau ${d.lv+1} · ${esc(LVS()[d.lv].t)}<br><small>${d.due} notion${d.due>1?'s':''} à revoir · mémoire estimée ${Math.round(d.r*100)} %</small></span><span aria-hidden="true">›</span></button>`).join('')}</div><button class="lessonLink" data-act="info">La courbe de l'oubli : comment ça marche ?</button></div>`;
+  $('home').innerHTML=h;
+}
 function render(){
-  const tr=T(),L=LV(),s=stats(tr.lv);
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tr===S.track));
-  $('lvname').innerHTML=`Niveau ${tr.lv+1} · ${L.t}<small>${L.s}</small>`+(lessonOf()?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
+  const tr=T(),L=LV(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0;
+  document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tr===S.track);b.innerHTML={noms:'Noms',clavier:'Clavier',theorie:'Théorie'}[b.dataset.tr]+(dueLevels(b.dataset.tr).length?'<i title="Révision conseillée"></i>':'')});
+  $('lvname').innerHTML=(run?.kind==='rev'?`Révision · niveau ${vlv()+1} · ${L.t}`:`Niveau ${lv+1} · ${L.t}`)+`<small>${L.s}</small>`+(lessonOf()&&!run?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
   $('pts').textContent=fmt(S.pts);
   const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;
   $('combo').hidden=combo<2;$('combo').textContent=`Combo ${combo}`+(mult>1?` · ×${mult}`:'');
-  $('lvStars').innerHTML=starHTML(tr.stars[tr.lv]||0).replace(/^<span class="stars"/,'<span');
-  $('acc').textContent=s.n?Math.round(s.ok/s.n*100)+' %':'–';
-  $('accBar').style.width=(s.n?s.ok/WIN*100:0)+'%';
-  $('crit').innerHTML=`<span>Réponses (sur ${WIN})</span><b>${s.n}</b><span>Justes (★ à ${NEED}, ★★ à 19, ★★★ à 20)</span><b>${s.ok}</b><span>Temps médian (max ${String(s.lim).replace('.',',')} s)</span><b>${s.n?String(s.med).replace('.',','):'–'} s</b><span>Record chrono 60 s</span><b>${tr.best[tr.lv]??'–'}</b>`;
-  $('levels').innerHTML=LVS().map((l,i)=>`<li><button data-lv="${i}" ${i>=tr.open?'disabled':''} class="${i===tr.lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span>${i>=tr.open?'<span>🔒︎</span>':starHTML(tr.stars[i]||0)}</button></li>`).join('');
+  $('lvStars').innerHTML=starHTML(st).replace(/^<span class="stars"/,'<span');
+  const done=Math.min(ex,3)+(st>0?1:0);
+  $('acc').textContent=st>0?'Validé':`${done}/4 étapes`;
+  $('accBar').style.width=done/4*100+'%';
+  const b=tr.bil[lv],m=lvMem(S.track,lv);
+  $('crit').innerHTML=`<span>Exercices réussis</span><b>${Math.min(ex,3)}/3</b><span>Meilleur bilan (★ à ${BIL_N-2}, ★★ à ${BIL_N-1}, ★★★ à ${BIL_N})</span><b>${b?b.ok+'/'+BIL_N:'–'}</b><span>Temps médian au bilan (max ${fr(limOf(LVS()[lv]))} s)</span><b>${b?fr(b.med)+' s':'–'}</b><span>Mémoire estimée du niveau</span><b>${st>0&&m.n?Math.round(m.r*100)+' %':'–'}</b><span>Record chrono 60 s</span><b>${tr.best[lv]??'–'}</b>`;
+  $('levels').innerHTML=LVS().map((l,i)=>{const lk=i>=tr.open,s=tr.stars[i]||0,mm=s>0?lvMem(S.track,i):null,e=Math.min(tr.ex[i]||0,3);
+    return`<li><button data-lv="${i}" ${lk?'disabled':''} class="${i===lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span>${lk?'<span>🔒︎</span>':`<span class="lvr">${mm?.due?'<span class="mem due">à revoir</span>':''}${s?starHTML(s):`<span class="mem">${e}/4</span>`}</span>`}</button></li>`}).join('');
   const wk=Object.entries(S.st).filter(([,v])=>v[1]>=3&&v[0]<v[1]).map(([k,v])=>[k,v[0]/v[1],v]).sort((a,b)=>a[1]-b[1]).slice(0,6);
   $('weak').innerHTML=wk.length?wk.map(([k,r,v])=>`<div class="wk"><span>${label(k)}</span><div class="bar"><i style="width:${(1-r)*100}%"></i></div><span>${Math.round(r*100)} %</span></div>`).join('')+'<p class="muted">Taux de réussite ; ces notes reviennent plus souvent.</p>':'<p class="muted">Pas encore de note difficile repérée (il faut au moins 3 essais par note).</p>';
+  const all=Object.keys(TRACKS).flatMap(k=>dueLevels(k).map(d=>({k,...d})));
+  $('revAside').innerHTML=all.length?`<div class="revs">${all.map(d=>`<button data-rk="${d.k}" data-lv="${d.lv}"><span>${{noms:'Noms',clavier:'Clavier',theorie:'Théorie'}[d.k]} · niveau ${d.lv+1}<br><small>${d.due} à revoir · mémoire ${Math.round(d.r*100)} %</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`:'<p class="muted">Rien à réviser pour l\'instant. Les niveaux validés reviendront ici quand leur mémoire estimée passera sous 90 %.</p>';
   $('sndBtn').setAttribute('aria-pressed',S.snd);
   if(race){const left=Math.max(0,Math.ceil((race.end-performance.now())/1000));$('raceLeft').textContent=left+' s';$('raceOk').textContent=race.ok+' juste'+(race.ok>1?'s':'')}
   $('raceInfo').hidden=!race;
+  if(!run&&!race)renderHome();
 }
 
 // ---- Rotation : les niveaux à deux octaves se jouent en paysage sur téléphone ----
@@ -493,17 +656,19 @@ function applyRotate(){
   document.body.classList.toggle('two',LV().kb!=null);
   if(r&&!was){stopRace();cancelAnimationFrame(raf);rotPaused=true;$('timer').style.width='0'}
   if(!r&&rotPaused){rotPaused=false;if(!paused)next()}
+  if(!run&&!race)renderHome();
 }
 let rotPaused=false;
 portraitMQ.addEventListener?.('change',applyRotate);
 // ---- Leçons ----
 const lessonOf=()=>window.COURS?.[S.track]?.[T().lv];
+let infoMode=false;
 function openLesson(){
   const c=lessonOf();if(!c)return;
   stopRace();paused=true;cancelAnimationFrame(raf);
   $('lessonT').textContent=c.t;
   $('lessonK').textContent=`${{noms:'Noms',clavier:'Clavier',theorie:'Théorie'}[S.track]} · niveau ${T().lv+1}`;
-  $('lessonBody').innerHTML=c.h;$('lessonBody').scrollTop=0;
+  $('lessonBody').innerHTML=c.h;$('lessonBody').scrollTop=0;infoMode=false;$('lessonGo').textContent='J’ai compris, à moi de jouer';
   S.seen=S.seen||{};S.seen[S.track+':'+T().lv]=1;save();
   openSheet($('lessonDlg'));
 }
@@ -513,8 +678,22 @@ function maybeLesson(){
   if($('dlg').open||$('raceDlg').open||$('lessonDlg').open)return;
   openLesson();
 }
-const lessonClose=()=>{closeSheet($('lessonDlg'));paused=false;next()};
-$('lessonGo').addEventListener('click',lessonClose);
+const lessonClose=go=>{closeSheet($('lessonDlg'));paused=false;if(run)next();else if(go===true&&!infoMode)startStep(stepOf());else render()};
+// Explication de la courbe de l'oubli (illustration : rappel e^(-t/S), S plus grand après chaque révision)
+function openInfo(){
+  stopRace();paused=true;cancelAnimationFrame(raf);infoMode=true;
+  const W=300,H=130,x=d=>40+d*(W-50)/14,y=r=>12+(1-r)*(H-34);
+  let free='',rev='';
+  for(let t=0;t<=14;t+=.1)free+=(t?'L':'M')+x(t).toFixed(1)+' '+y(Math.exp(-t/1.2)).toFixed(1);
+  [[0,1,1.2],[1,3,3],[3,7,7],[7,14,18]].forEach(([a,b,S])=>{for(let t=a;t<=b+.001;t+=.1)rev+=(t===a?(a?'L':'M'):'L')+x(t).toFixed(1)+' '+y(Math.exp(-(t-a)/S)).toFixed(1)});
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Courbe de l'oubli, sans et avec révisions"><line x1="40" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".4"/><line x1="40" x2="40" y1="${y(1)}" y2="${y(0)}" stroke="currentColor" opacity=".4"/><text x="36" y="${y(1)+4}" text-anchor="end" font-size="10" fill="currentColor">100 %</text><text x="36" y="${y(0)}" text-anchor="end" font-size="10" fill="currentColor">0</text><path d="${free}" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"/><path d="${rev}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${[1,3,7].map(d=>`<text x="${x(d)}" y="${y(0)+13}" text-anchor="middle" font-size="10" fill="currentColor">J${d}</text>`).join('')}<text x="${W-8}" y="${y(0)+13}" text-anchor="end" font-size="10" fill="currentColor">jours</text></svg>`;
+  $('lessonT').textContent="La courbe de l'oubli";
+  $('lessonK').textContent='Révisions';
+  $('lessonBody').innerHTML=`<p>En 1885, le psychologue allemand <b>Hermann Ebbinghaus</b> a mesuré sa propre mémoire : on oublie très vite ce qu'on vient d'apprendre, puis de plus en plus lentement.</p><figure>${svg}<figcaption><span style="color:var(--bad)">- - -</span> sans révision · <span style="color:var(--acc)">——</span> avec révisions (J1, J3, J7)<br>Illustration, pas des mesures.</figcaption></figure><p>Chaque fois qu'on retrouve une notion au moment où elle commence à s'effacer, elle s'oublie ensuite moins vite : c'est la <b>répétition espacée</b>.</p><p class="tip">Dans l'application, chaque note et chaque question a sa propre « durée de mémoire ». Une bonne réponse donnée après un délai l'allonge (environ ×2,5) ; une erreur la raccourcit. Quand la mémoire estimée d'une notion passe sous 90 %, son niveau affiche « à revoir » et une révision courte est proposée.</p><p class="muted">Seuls les niveaux validés (bilan réussi) sont proposés en révision. Une réponse aidée par le repère ne renforce pas la mémoire.</p>`;
+  $('lessonBody').scrollTop=0;$('lessonGo').textContent='Compris';
+  openSheet($('lessonDlg'));
+}
+$('lessonGo').addEventListener('click',()=>lessonClose(true));
 $('lessonX').addEventListener('click',lessonClose);
 $('lessonDlg').addEventListener('cancel',e=>{e.preventDefault();lessonClose()});
 $('lessonDlg').addEventListener('click',e=>{if(e.target===$('lessonDlg'))lessonClose()});
@@ -533,7 +712,7 @@ function raceIntro(){
   openSheet($('raceDlg'));
 }
 function startRace(){
-  closeSheet($('raceDlg'));paused=false;combo=0;
+  closeSheet($('raceDlg'));paused=false;combo=0;renderAnswers();
   race={end:performance.now()+RACE*1000,ok:0,ko:0};
   const tick=()=>{
     if(!race)return;
@@ -543,7 +722,7 @@ function startRace(){
     if(left<=0)return endRace();
     race.raf=requestAnimationFrame(tick);
   };
-  render();next();tick();
+  setView();render();next();tick();
 }
 function stopRace(){if(race){cancelAnimationFrame(race.raf);race=null;$('raceInfo').hidden=true;$('timer').style.width='0'}}
 function endRace(){
@@ -560,7 +739,7 @@ function endRace(){
 }
 $('raceBtn').addEventListener('click',raceIntro);
 $('raceGo').addEventListener('click',startRace);
-const raceClose=()=>{closeSheet($('raceDlg'));paused=false;next()};
+const raceClose=()=>{closeSheet($('raceDlg'));paused=false;busy=false;setView();render()};
 $('raceNo').addEventListener('click',raceClose);
 $('raceX').addEventListener('click',raceClose);
 $('raceDlg').addEventListener('cancel',e=>{e.preventDefault();raceClose()});
@@ -572,7 +751,21 @@ $('answers').addEventListener('click',e=>{
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
 addEventListener('keydown',e=>{if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();answer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`))}});
-const changeLevel=()=>{stopRace();combo=0;last=null;save();renderAnswers();rotPaused=false;applyRotate();render();next();maybeLesson()};
+const changeLevel=()=>{stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
+$('home').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
+  if(a==='pick'){sel=k;lastRes=null;renderHome()}
+  else if(a==='step')startStep(k);
+  else if(a==='next'){T().lv++;changeLevel();scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='home'){lastRes=null;renderHome()}
+  else if(a==='lesson')openLesson();
+  else if(a==='rev')startReview(+b.dataset.lv);
+  else if(a==='info')openInfo();
+});
+$('quit').addEventListener('click',()=>{run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
+$('revAside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.track!==b.dataset.rk){S.track=b.dataset.rk;changeLevel()}startReview(+b.dataset.lv)});
+$('memInfo2').addEventListener('click',openInfo);
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!run&&!race&&!document.querySelector('dialog[open]')&&e.target===document.body){const g=$('home').querySelector('.go');if(g){e.preventDefault();g.click()}}});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;T().lv=+b.dataset.lv;changeLevel();scrollTo({top:0,behavior:'smooth'})});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.tr===S.track)return;S.track=b.dataset.tr;changeLevel()});
 $('sndBtn').addEventListener('click',()=>{S.snd=!S.snd;save();render()});
@@ -580,10 +773,10 @@ $('hintBtn').addEventListener('click',e=>{hint=!hint;e.currentTarget.setAttribut
 let armed=false;
 $('reset').addEventListener('click',e=>{
   if(!armed){armed=true;e.target.textContent='Cliquer encore pour confirmer';setTimeout(()=>{armed=false;e.target.textContent='Remettre la progression à zéro'},3000);return}
-  S=fresh();armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
+  const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='10';
+const APP_VERSION='11';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -720,7 +913,7 @@ $('upd').addEventListener('click',async()=>{
   }catch(e){$('updMsg').textContent='Pas de connexion : réessayez avec du réseau.'}
 });
 bkInfo();
-renderAnswers();applyRotate();render();renderProfiles();next();
+renderAnswers();setView();applyRotate();render();renderProfiles();
 if(firstRun||P.list.length>1)openDlg();else maybeLesson();
 if(document.fonts)document.fonts.ready.then(draw);
 }

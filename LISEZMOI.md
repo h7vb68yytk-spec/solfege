@@ -28,9 +28,16 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   la première fois qu'on entre dans le niveau ; le lien **Revoir la leçon**, sous le titre du niveau, la rouvre.
 - **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
   plus 5 pour une réponse rapide.
-- **Étoiles** par niveau, calculées sur les 20 dernières réponses :
-  ★ = 18 justes et temps médian sous la limite (le niveau suivant s'ouvre) ;
-  ★★ = 19 justes et rapide ; ★★★ = 20 justes et très rapide. Chaque nouvelle étoile rapporte 100 points.
+- **Étapes d'un niveau** : 3 exercices courts de 8 questions (Découverte, Entraînement, Rapidité),
+  chacun réussi à 6 bonnes réponses (l'exercice Rapidité demande aussi un temps médian sous la limite),
+  puis un **bilan** de 12 questions sans repère. Une barre de progression suit chaque série, et un écran
+  de résultat s'affiche à la fin. Les étapes réussies peuvent être refaites à tout moment.
+- **Étoiles** au bilan : ★ = 10 justes sur 12 et temps médian sous la limite (le niveau suivant s'ouvre) ;
+  ★★ = 11 justes et rapide ; ★★★ = 12 justes et très rapide. Chaque nouvelle étoile rapporte 100 points.
+- **Révisions (courbe de l'oubli)** : chaque note ou question a une durée de mémoire estimée.
+  Une bonne réponse donnée après un délai l'allonge (×2,5 environ), une erreur la raccourcit.
+  Quand la mémoire estimée passe sous 90 %, le niveau validé affiche « à revoir », un point rouge
+  apparaît sur l'onglet, et une révision courte (6 à 10 questions) est proposée.
 - **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
 
 ## Mise en ligne avec GitHub Pages (une seule fois)
