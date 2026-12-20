@@ -297,6 +297,7 @@ body.rot #piano{visibility:hidden}
     <div id="mBeats" aria-hidden="true"></div>
     <div class="mrow"><button id="mMinus" aria-label="Plus lent">−</button><input id="mRange" type="range" min="30" max="220" step="1" aria-label="Tempo, en battements par minute"><button id="mPlus" aria-label="Plus vite">+</button></div>
     <div class="seg" id="mMeter" role="group" aria-label="Mesure"><button data-m="2">2/4</button><button data-m="3">3/4</button><button data-m="4">4/4</button><button data-m="6">6/8</button></div>
+    <div class="seg" id="mSnd" role="group" aria-label="Son du métronome" style="margin:0 0 12px;grid-template-columns:repeat(3,1fr)"><button data-s="bois">🪵 Bois</button><button data-s="meca">🔔 Mécanique</button><button data-s="elec">📟 Bip</button></div>
     <div class="mact"><button id="mTap" aria-label="Taper le tempo">👆 Taper</button><button id="mGo" aria-pressed="false">▶ Démarrer</button></div>
     <p class="muted" id="mHelp" style="margin:10px 0 0;font-size:14px"></p>
   </div>
@@ -900,11 +901,29 @@ $('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer bu
 // ---- Métronome : horloge audio programmée un peu à l'avance (Web Audio), pour un tempo stable ----
 const MT={on:false,next:0,beat:0,timer:0,raf:0,q:[],taps:[]};
 const TERMS=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[168,'Vivace'],[200,'Presto'],[1e9,'Prestissimo']];
-const mCfg=()=>(S.metro=S.metro||{bpm:60,meter:4});
-function mClick(t,acc,sub){
-  const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=acc?1760:sub?1320:1100;
-  const v=acc?.45:sub?.22:.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);
-  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.07);
+const mCfg=()=>(S.metro={bpm:60,meter:4,...S.metro});
+// Sons synthétisés : « bois » (wood-block), « mécanique » (tic d'un métronome à balancier, clochette au 1er temps),
+// « électronique » (bip). c : contexte audio (direct ou hors ligne), t : instant, acc : 1er temps, sub : appui secondaire (6/8).
+let mNoise=null;
+function noiseBuf(c){if(!mNoise||mNoise.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*.25);mNoise=c.createBuffer(1,n,c.sampleRate);const d=mNoise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return mNoise}
+function env(c,t,peak,dec,out){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+dec);g.connect(out);return g}
+function tone(c,t,f,peak,dec,out,type='sine',f2){const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+.03);o.connect(env(c,t,peak,dec,out));o.start(t);o.stop(t+dec+.02)}
+function burst(c,t,ftype,f,q,peak,dec,out){const n=c.createBufferSource();n.buffer=noiseBuf(c);const fl=c.createBiquadFilter();fl.type=ftype;fl.frequency.value=f;fl.Q.value=q;n.connect(fl).connect(env(c,t,peak,dec,out));n.start(t);n.stop(t+dec+.02)}
+function mClick(t,acc,sub,c=ac(),out=c.destination){
+  const k=mCfg().snd||'bois',v=acc?1:sub?.8:.65;
+  if(k==='bois'){
+    // Bloc de bois : résonance brève vers 1–1,5 kHz (deux modes), attaque bruitée filtrée
+    const f=acc?1480:sub?1250:1050;
+    tone(c,t,f,.55*v,.07,out,'sine',f*.97);tone(c,t,f*2.71,.12*v,.03,out);
+    burst(c,t,'bandpass',f*1.6,6,.5*v,.015,out);
+  }else if(k==='meca'){
+    // Échappement d'un métronome à balancier : tic sec et métallique, caisse en bois qui résonne
+    burst(c,t,'highpass',3200,.7,.7*v,.012,out);burst(c,t,'bandpass',1900,14,.9*v,.04,out);tone(c,t,430,.12*v,.05,out);
+    // Clochette au premier temps (partiels inharmoniques qui s'éteignent lentement)
+    if(acc)[[2093,.22,1.1],[2093*2.76,.09,.5],[2093*5.4,.05,.25],[2093*1.003,.12,1.1]].forEach(([f,a,d])=>tone(c,t+.004,f,a,d,out));
+  }else{
+    tone(c,t,acc?1760:sub?1320:1100,.3*v,.05,out,'square');
+  }
 }
 function mSched(){
   const c=ac(),m=mCfg(),six=m.meter===6,spb=60/m.bpm/(six?2:1);
@@ -931,6 +950,7 @@ function mUI(){
   $('mTerm').textContent=`${TERMS.find(([x])=>m.bpm<x)[1]} · ${m.bpm} à la ${m.meter===6?'noire pointée':'noire'}`;
   const n=m.meter;if($('mBeats').children.length!==n)$('mBeats').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0||(n===6&&i===3)?'a':''}"></i>`).join('');
   document.querySelectorAll('#mMeter button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===n));
+  document.querySelectorAll('#mSnd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(m.snd||'bois')));
   $('mGo').setAttribute('aria-pressed',MT.on);$('mGo').textContent=MT.on?'■ Arrêter':'▶ Démarrer';
   $('mHelp').textContent=n===6?'En 6/8, on compte 6 croches par mesure, regroupées par 3 : appuis sur 1 et 4. Le tempo est celui de la noire pointée.':'Le premier temps de chaque mesure est accentué. « Taper » : touchez le bouton au moins 3 fois en rythme pour régler la vitesse.';
 }
@@ -947,6 +967,7 @@ $('metroDlg').addEventListener('cancel',e=>{e.preventDefault();metroClose()});
 $('metroDlg').addEventListener('click',e=>{if(e.target===$('metroDlg'))metroClose()});
 $('mGo').addEventListener('click',()=>MT.on?mStop():mStart());
 $('mTap').addEventListener('click',mTap);
+$('mSnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mCfg().snd=b.dataset.s;save();mUI();if(!MT.on){const c=ac();mClick(c.currentTime+.03,true,false);mClick(c.currentTime+.53,false,false)}});
 $('mRange').addEventListener('input',e=>mSet(+e.target.value));
 $('mMinus').addEventListener('click',()=>mSet(mCfg().bpm-1));
 $('mPlus').addEventListener('click',()=>mSet(mCfg().bpm+1));
@@ -1247,7 +1268,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='17';
+const APP_VERSION='18';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
