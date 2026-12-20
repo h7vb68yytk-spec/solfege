@@ -65,6 +65,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   « Régler le micro » mesure le silence de la pièce (seuil de volume) puis écoute trois Do pour compenser un piano
   un peu désaccordé ; l'accord est ensuite suivi en douceur. Les touches à l'écran restent utilisables ; le son de
   l'application est coupé pendant l'écoute ; 0,25 s est ajouté au temps de réponse pour le délai d'écoute.
+  Pendant un exercice au micro (et pendant le réglage), l'écran ne se met pas en veille.
   Hauteur des notes : algorithme YIN (de Cheveigné et Kawahara, 2002), dans `micro.js`. Rien n'est enregistré ni envoyé.
 - **Métronome** (bouton en forme de métronome, en haut à côté de 🏆) : tempo de 30 à 220 à la noire (curseur,
   boutons − et +), mesures 2/4, 3/4, 4/4 et 6/8
