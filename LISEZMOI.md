@@ -146,7 +146,27 @@ Ouvrez l'application une fois avec du réseau. Elle fonctionne ensuite hors lign
 - Sur iPhone, Safari peut effacer les données d'un site non ouvert depuis longtemps.
   Une application ajoutée à l'écran d'accueil n'est en principe pas concernée.
 
+## Confidentialité
+
+- Aucune donnée personnelle dans le code ni dans l'historique du dépôt : les commits sont signés
+  « Claude <noreply@anthropic.com> ».
+- Les profils (prénoms ou surnoms), scores et réglages restent **dans le téléphone** (stockage local du navigateur).
+  La sauvegarde est un fichier que vous enregistrez vous-même ; il n'est envoyé nulle part.
+- L'application ne contacte aucun serveur tiers : pas de publicité, pas de mesure d'audience, polices incluses.
+  Elle ne télécharge que ses propres fichiers depuis GitHub Pages (mises à jour).
+- Le micro (🎤 Piano réel) est analysé en direct dans le téléphone : rien n'est enregistré ni envoyé.
+- Ne mettez dans le dépôt (public) ni sauvegarde, ni prénom, ni partition protégée.
+
+## Contenus
+
+- Mélodies : chansons traditionnelles (Au clair de la lune, Frère Jacques, Ah ! vous dirai-je, maman) et
+  Ode à la joie (Beethoven), du domaine public, en mélodie seule ; les autres sont inventées par l'application.
+- Leçons, questions de théorie, rythmes et icônes : écrits ou dessinés pour cette application.
+- Aucune partition de méthode protégée (par exemple *Ma première année de piano*) n'est incluse.
+
 ## Licences des polices
 
-Figtree et Noto Music sont distribuées sous licence SIL Open Font License 1.1 :
-https://openfontlicense.org
+Figtree (The Figtree Project Authors) et Noto Music (The Noto Project Authors) sont distribuées sous licence
+SIL Open Font License 1.1, dont le texte complet accompagne les polices : `fonts/OFL-Figtree.txt` et
+`fonts/OFL-NotoMusic.txt` (voir aussi https://openfontlicense.org). Les fichiers inclus sont des versions
+allégées (sous-ensembles de caractères) des polices d'origine.
