@@ -107,8 +107,6 @@ button.row:active,button.row:hover{background:var(--card)}
 .stars{color:#e7a800;letter-spacing:1px;white-space:nowrap}
 .stars i{font-style:normal;color:var(--line)}
 #scorebar .stars{margin-left:auto;font-size:20px}
-#raceInfo{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:800;font-size:20px;pointer-events:none}
-#raceInfo[hidden]{display:none}
 #stage.win{animation:win .7s ease-out}
 @keyframes win{30%{box-shadow:0 0 0 6px var(--acc)}}
 #piano{position:relative;display:flex;height:clamp(150px,36vw,210px);max-width:640px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -116,8 +114,6 @@ button.row:active,button.row:hover{background:var(--card)}
 #piano .pb{position:absolute;top:0;width:9.4%;height:60%;background:#17181c;border:1px solid #000;border-radius:0 0 6px 6px;min-height:0;padding:0;z-index:1;-webkit-tap-highlight-color:transparent}
 #piano .pw:active{background:#e4e9ff}#piano .pb:active{background:#3a3d48}
 #piano .pw.ok,#piano .pb.ok{background:var(--acc)!important;color:#fff}#piano .pw.ko,#piano .pb.ko{background:var(--bad)!important;color:#fff}
-#raceDlg p{margin:4px 20px 14px;font-size:17px}
-#raceDlg .big{margin:6px 20px 0}
 .acts{display:flex;gap:8px;justify-content:flex-end;padding:6px 20px 0}
 .acts .go{background:var(--acc);color:light-dark(#fff,#0b0c0e);border:0;font-weight:600}
 #q{padding:14px 16px 0;font-weight:700;font-size:18px;text-align:center;line-height:1.3}
@@ -265,7 +261,6 @@ body.rot #piano{visibility:hidden}
   <div class="top">
     <div class="lv" id="lvname">Niveau 1</div>
     <div class="tools">
-      <button id="raceBtn" title="Contre-la-montre : un maximum de notes justes en 60 secondes">Chrono</button>
       <button id="hintBtn" aria-pressed="false" title="Afficher la note repère de la clé">Repère</button>
       <button id="sndBtn" aria-pressed="true" title="Jouer la note après chaque réponse">Son</button>
     </div>
@@ -273,7 +268,7 @@ body.rot #piano{visibility:hidden}
   <div id="scorebar"><span id="pts">0</span><span>pts</span><span id="combo" hidden></span><span class="stars" id="lvStars"></span></div>
   <div id="home"></div>
   <div id="runbar" hidden><span id="runT"></span><span id="dots"></span><button id="quit" class="x" aria-label="Arrêter l'exercice" title="Arrêter l'exercice">×</button></div>
-  <div id="stage"><div id="q"></div><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="raceInfo" hidden><span id="raceLeft"></span><span id="raceOk"></span></div><div id="timer"></div></div>
+  <div id="stage"><div id="q"></div><svg id="staff" viewBox="0 16 360 184" role="img" aria-label="Portée"></svg><div id="timer"></div></div>
   <div id="fb" aria-live="polite"></div>
   <div id="answers"></div>
   <p class="hint" id="hintTxt"></p>
@@ -290,11 +285,6 @@ body.rot #piano{visibility:hidden}
   <div class="body" id="rankBody"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="raceDlg" aria-labelledby="raceT" tabindex="-1">
-  <div class="sh"><h2 id="raceT">Contre-la-montre</h2><button id="raceX" class="x" aria-label="Fermer">×</button></div>
-  <div id="raceBody"></div>
-  <div class="acts"><button id="raceNo">Fermer</button><button id="raceGo" class="go">C'est parti</button></div>
-</dialog>
 <dialog id="dlg" aria-labelledby="dlgT" tabindex="-1">
   <div class="sh"><h2 id="dlgT">Qui joue ?</h2><button id="edit" class="link">Modifier</button><button id="close" class="x" aria-label="Fermer">×</button></div>
   <ul id="plist"></ul>
@@ -374,7 +364,7 @@ const TRACKS={
  melodies:{levels:window.MELO.levels,dlim:4},
  rythme:{levels:window.RHY.levels,dlim:.1}
 };
-const SLOW=5,WEIGHT=[0,16,8,4,2,1],RACE=60;
+const SLOW=5,WEIGHT=[0,16,8,4,2,1];
 // Chaque niveau : 3 exercices courts, puis un bilan qui ouvre le niveau suivant.
 const SZ={melodies:{ex:4,ok:3,bil:6},rythme:{ex:4,ok:3,bil:6}},REV_N=10,DAY=864e5;
 const EXN=()=>SZ[S.track]?.ex||8,EXOK=()=>SZ[S.track]?.ok||6,BILN=()=>SZ[S.track]?.bil||12,ONE=()=>Math.ceil(BILN()*.83);
@@ -439,12 +429,12 @@ rollWeek();
 const save=()=>{rollWeek();checkBadges();put('solfege-p-'+P.cur,S)};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i);
-const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,vlv=()=>run?.lv??T().lv,LV=()=>LVS()[vlv()];
+const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,vlv=()=>run?.lv??qa?.lv??T().lv,LV=()=>LVS()[vlv()];
 const piano=()=>S.track==='clavier'||S.track==='melodies',theo=()=>S.track==='theorie',melo=()=>S.track==='melodies',rhy=()=>S.track==='rythme';
 const TN={noms:'Noms',clavier:'Clavier',theorie:'Théorie',melodies:'Mélodies',rythme:'Rythme'};
 const limOf=L=>L.lim||L.med||TRACKS[S.track].dlim||SLOW;
 const fmt=n=>n.toLocaleString('fr-FR');
-let mel=null,curQ=null,cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,race=null,paused=false,run=null,lastRes=null,sel=null;
+let mel=null,curQ=null,cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,qa=null,paused=false,run=null,lastRes=null,sel=null;
 
 const label=k=>{const n=pk(k);if(!n)return window.THEORY.label(k);return nameOf(n,true)+(n.c=='G'?' (sol)':' (fa)')};
 const starHTML=n=>`<span class="stars" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
@@ -523,8 +513,9 @@ function renderAnswers(){
 }
 
 function next(){
-  if(paused||rotPaused||(!run&&!race))return;
+  if(paused||rotPaused||(!run&&!qa))return;
   if(run?.kind==='defi'){const it=run.items[run.res.length];if(S.track!==it.tr||run.lv!==it.lv){S.track=it.tr;run.lv=it.lv;renderAnswers();setView();applyRotate();render()}}
+  if(qa){qa.lv=Math.random()<.4?qa.lvs[qa.lvs.length-1]:qa.lvs[Math.floor(Math.random()*qa.lvs.length)];if(melo())renderAnswers();render()}
   cur=pick();last=cur;busy=false;
   if(melo()){mel=window.MELO.gen(cur,LV());mel.i=0;mel.st=[];mel.times=[];mel.err=0}
   rhyStop();if(rhy()){rq=window.RHY.gen(LV());rq.st=[];rq.state='ready';rq.taps=[]}
@@ -532,10 +523,9 @@ function next(){
   $('fb').textContent='';$('fb').className='';
   document.querySelectorAll('#answers .ok,#answers .ko').forEach(b=>b.classList.remove('ok','ko'));
   draw();t0=performance.now();
-  if(race)return;
-  renderDots();
+  if(!qa)renderDots();
   cancelAnimationFrame(raf);$('timer').style.width='0';
-  const lim=LV().lim;
+  const lim=qa?qa.lim:LV().lim;
   if(lim){const tick=()=>{const e=(performance.now()-t0)/1000;$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim&&!busy){if(!melo())return answer(-1);meloKey(-1);if(!mel||mel.i>=mel.notes.length)return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 }
 
@@ -580,7 +570,7 @@ function rhyStart(listen){
   rhyRaf=requestAnimationFrame(loop);
 }
 function padDown(){
-  if(!rq||paused||rotPaused||busy||(!run&&!race))return;
+  if(!rq||paused||rotPaused||busy||(!run&&!qa))return;
   if(rq.state==='ready'){rhyStart(false);return}
   if(rq.state==='count'||rq.state==='play'){rq.taps.push({d:performance.now(),u:null});if(S.snd)blip(ac().currentTime,520,.07,.22,'triangle');$('pad')?.classList.add('hit')}
 }
@@ -627,7 +617,7 @@ function rhyEval(){
 
 // ---- Mélodies : une touche par note ; i = degré (0 = Do), -1 = temps écoulé, -2 = touche noire ----
 function meloKey(i,el,semi){
-  if(busy||paused||rotPaused||(!run&&!race)||!mel||mel.i>=mel.notes.length)return;
+  if(busy||paused||rotPaused||(!run&&!qa)||!mel||mel.i>=mel.notes.length)return;
   const n=mel.notes[mel.i],t=(performance.now()-t0)/1000,good=n.d%7,ok=i===good;
   if(i>=0)play(midiOf(Math.floor(n.d/7)*7+i));else if(i===-2)play(midiOf(n.d,semi));
   mel.times.push(Math.min(t,30));
@@ -641,11 +631,11 @@ function meloKey(i,el,semi){
   if(mel.i>=mel.notes.length){busy=true;cancelAnimationFrame(raf);setTimeout(meloEnd,ok?250:750)}
 }
 function meloEnd(){
-  if(!mel||(!run&&!race))return;
+  if(!mel||(!run&&!qa))return;
   const ok=mel.err<=1,med=Math.round(median(mel.times.map(t=>[0,t]))*10)/10;
   $('fb').className=ok?'ok':'ko';
   $('fb').textContent=(ok?(mel.err?'Réussie, 1 erreur':'Sans faute !'):`${mel.err} erreurs`)+(mel.t?` · « ${mel.t} »`:'')+` · ${fr(med)} s par note`;
-  if(race){ok?race.ok++:race.ko++;save();render();setTimeout(next,700);return}
+  if(qa){qaRes(ok,1100);return}
   let beat=0;mel.notes.forEach(n=>{play(midiOf(n.d),beat*.5+.15);beat+=n.v});
   const wait=Math.max(1600,beat*500+700);
   run.res.push([ok?1:0,med]);renderDots();save();render();
@@ -668,7 +658,7 @@ const midiOf=(d,semi)=>12*(Math.floor(d/7)+1)+(semi??SEMI[d%7]);
 // i : degré choisi (0 = Do … 6 = Si), -1 = temps écoulé, -2 = touche noire. el : bouton touché.
 // m : hauteur MIDI de la touche (niveaux « octave exacte »).
 function answer(i,el,semi,m){
-  if(busy||paused||rotPaused||(!run&&!race))return;busy=true;cancelAnimationFrame(raf);
+  if(busy||paused||rotPaused||(!run&&!qa))return;busy=true;cancelAnimationFrame(raf);
   const th=theo(),n=th?null:pk(cur),d=th?0:n.d,exact=LV().kb!=null,target=th?0:midiOf(d)+(n.a=='s'?1:n.a=='f'?-1:0);
   const good=th?curQ.ans:d%7,ok=exact?m===target:i===good,t=(performance.now()-t0)/1000,lim=limOf(LV());
   const st=S.st[cur]=(S.st[cur]||[0,0]);st[1]++;if(ok)st[0]++;
@@ -686,7 +676,7 @@ function answer(i,el,semi,m){
   const goodName=th?curQ.choices[good]:nameOf(n,exact);
   $('fb').textContent=ok?(th?'Juste':goodName)+` — ${t.toFixed(1)} s`:(i===-1?'Temps écoulé — ':'')+(th?`Réponse : ${goodName}`+(curQ.why?` · ${curQ.why}`:''):`C'était ${goodName}`);
   if(!(hint&&ok))memUpd(cur,ok,vlv());
-  if(race){ok?race.ok++:race.ko++;save();render();setTimeout(next,ok?220:th?1600:700);return}
+  if(qa){qaRes(ok,ok?450:curQ.why?2800:1600);return}
   run.res.push([ok?1:0,Math.round(t*10)/10]);renderDots();
   save();render();
   const wait=ok?650:th?(curQ.why?3200:1800):1500;
@@ -731,12 +721,11 @@ function renderDots(){
   $('runT').textContent=(run.kind==='rev'?'Révision':run.kind==='defi'?'Défi':run.test?'Test':STEPSf()[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
 }
 function setView(){
-  const play=!!(run||race||arc);
+  const play=!!(run||qa||arc);
   $('home').hidden=play;['stage','fb','answers','hintTxt'].forEach(i=>$(i).hidden=!play);
-  $('runbar').hidden=!(run||arc);if(arc)arcBar();
-  $('raceBtn').hidden=!!run||!!arc||rhy();
+  $('runbar').hidden=!(run||arc||qa);if(arc||qa)arcBar();
   $('hintBtn').hidden=!!arc||theo()||melo()||rhy()||run?.kind==='bil'||run?.kind==='defi';
-  $('tabs').hidden=run?.kind==='defi'||!!arc;
+  $('tabs').hidden=run?.kind==='defi'||!!arc||!!qa;
 }
 function stepOf(){const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0;return Math.min(ex,3)}
 function startStep(k,test){
@@ -753,7 +742,7 @@ function startReview(lv){
   for(let i=1;i<items.length;i++)if(items[i]===items[i-1]){const j=items.findIndex((x,q)=>q>i&&x!==items[i]&&items[q-1]!==x&&items[q+1]!==items[i-1]);if(j>0)[items[i],items[j]]=[items[j],items[i]]}
   lastRes=null;run={kind:'rev',k:0,lv,n,items,res:[],pts0:S.pts};combo=0;last=null;begin();
 }
-function begin(){stopRace();renderAnswers();setView();rotPaused=false;applyRotate();render();renderDots();next();scrollTo({top:0,behavior:'smooth'})}
+function begin(){stopQa();renderAnswers();setView();rotPaused=false;applyRotate();render();renderDots();next();scrollTo({top:0,behavior:'smooth'})}
 function endRun(){
   if(run.kind==='defi')S.track=run.track0;
   const r=run,tr=T(),ok=r.res.reduce((a,x)=>a+x[0],0),med=median(r.res),lim=r.kind==='defi'?0:limOf(LVS()[r.lv]);
@@ -790,7 +779,7 @@ function resHTML(r){
   const L=LVS()[r.lv],med=r.n?fr(r.med):'–';
   let h=`<div class="card res${r.pass?'':' ko'}">`;
   if(r.kind==='arc'){
-    h+=`<h3>${r.rec&&r.prev?'🏆 Nouveau record !':r.rec?'🎮 Premier record !':'🎮 Partie terminée'}</h3><div class="big">${fmt(r.score)} pts</div><p>Vague ${r.wave} · ${r.hits} note${r.hits>1?'s':''} juste${r.hits>1?'s':''}${r.quit?' · partie arrêtée':''}</p>`+
+    h+=`<h3>${r.rec&&r.prev?'🏆 Nouveau record !':r.rec?'🎮 Premier record !':'🎮 Partie terminée'}</h3><div class="big">${fmt(r.score)} pts</div><p>Vague ${r.wave} · ${r.hits} ${({n:['note juste','notes justes'],q:['bonne réponse','bonnes réponses'],m:['mélodie réussie','mélodies réussies']})[r.u||'n'][r.hits>1?1:0]}${r.quit?' · partie arrêtée':''}</p>`+
       `<p class="muted">${r.prev&&!r.rec?`Record à battre : ${fmt(r.prev)} pts.`:r.prev?`Ancien record : ${fmt(r.prev)} pts.`:'Les points de la partie s’ajoutent à votre total.'}</p>`+
       `<div class="btns"><button class="go" data-act="arc">Rejouer</button><button data-act="home">Retour</button></div>`;
   }else if(r.kind==='defi'){
@@ -820,6 +809,7 @@ const valid=(d,k)=>Object.values(d.tr?.[k]?.stars||{}).filter(x=>x>0).length;
 const allValid=d=>Object.keys(TRACKS).reduce((a,k)=>a+valid(d,k),0);
 const exSum=d=>Object.values(d.tr||{}).reduce((a,t)=>a+Object.values(t.ex||{}).reduce((x,y)=>x+(+y||0),0),0);
 const bestRace=d=>Math.max(0,...Object.values(d.tr||{}).flatMap(t=>Object.values(t.best||{})));
+const bestWave=d=>Math.max(bestRace(d)>=30?5:0,d.arcWave||0); // ancien record chrono ≥ 30 : badge déjà mérité
 const BADGES=[
   {id:'pas',i:'👣',t:'Premiers pas',d:'Réussir un premier exercice',n:1,v:exSum},
   {id:'niv',i:'🎓',t:'Niveau validé',d:'Réussir un premier bilan',n:1,v:allValid},
@@ -830,7 +820,7 @@ const BADGES=[
   ...['noms','clavier','theorie','melodies','rythme'].map((k,j)=>({id:'all-'+k,i:['📖','🎹','📚','🎵','🥁'][j],t:['Lecteur','Pianiste','Théoricien','Mélomane','Batteur'][j],d:`Valider tous les niveaux « ${TN[k]} »`,n:TRACKS[k].levels.length,v:d=>valid(d,k)})),
   {id:'c10',i:'🎯',t:'Dans le mille',d:'10 bonnes réponses d’affilée',n:10,v:d=>d.maxCombo||0},
   {id:'c25',i:'🚀',t:'Inarrêtable',d:'25 bonnes réponses d’affilée',n:25,v:d=>d.maxCombo||0},
-  {id:'race',i:'⏱️',t:'Éclair',d:'30 bonnes réponses en un chrono de 60 s',n:30,v:bestRace},
+  {id:'race',i:'⚡',t:'Éclair',d:'Atteindre la vague 5 en arcade',n:5,v:bestWave},
   {id:'rev5',i:'🐘',t:'Mémoire d’éléphant',d:'Terminer 5 révisions',n:5,v:d=>d.revs||0},
   {id:'d3',i:'📅',t:'Régulier',d:'Défi du jour 3 jours d’affilée',n:3,v:d=>d.defi?.best||0},
   {id:'d7',i:'🔥',t:'Une semaine pile',d:'Défi du jour 7 jours d’affilée',n:7,v:d=>d.defi?.best||0},
@@ -862,7 +852,7 @@ function rankHTML(){
   const li=(r,rank)=>`<li class="${r.p.id===P.cur?'me':''}"><span class="pos">${rank==null||!r.score?'–':rank<=3?['🥇','🥈','🥉'][rank-1]:rank}</span>${av(r.p)}<span class="nm">${esc(r.p.name)}<small>★ ${r.stars} · 🏅 ${r.badges}${r.streak?` · 🔥 ${r.streak}`:''}</small></span><b>${fmt(r.score)} pts</b></li>`;
   let h=`<div class="seg small" id="rankPer"><button data-p="week" aria-pressed="${rankPer==='week'}">Cette semaine</button><button data-p="all" aria-pressed="${rankPer==='all'}">Depuis le début</button><button data-p="arc" aria-pressed="${rankPer==='arc'}">Arcade</button></div>`;
   h+=`<ol class="rk">${ranked.map((r,i)=>{if(r.score!==prev){pos=i+1;prev=r.score}return li(r,pos)}).join('')}</ol>`;
-  if(rankPer==='arc')h+=`<p class="muted">Meilleur score en arcade « Pluie de notes », tous parcours confondus.</p>`;
+  if(rankPer==='arc')h+=`<p class="muted">Meilleur score en arcade, tous parcours confondus.</p>`;
   if(rankPer==='week')h+=`<p class="muted">Points gagnés depuis lundi. Le classement de la semaine repart à zéro chaque lundi.</p>`;
   if(out.length)h+=`<p class="muted" style="margin-top:14px">Hors classement (super testeur) :</p><ol class="rk">${out.map(r=>li(r,null)).join('')}</ol>`;
   if(ranked.length<2)h+=`<p class="muted" style="margin-top:12px">Pour un classement familial, ajoutez un profil par personne : touchez le prénom en haut à droite, puis « Nouveau profil ». Tout reste sur ce téléphone.</p>`;
@@ -877,8 +867,8 @@ function renderRank(){
   document.querySelectorAll('#rankTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rankView));
   $('rankBody').innerHTML=rankView==='rank'?rankHTML():badgesHTML();
 }
-function openRank(v){rankView=v||rankView;stopRace();paused=true;cancelAnimationFrame(raf);renderRank();$('rankBody').scrollTop=0;openSheet($('rankDlg'))}
-const rankClose=()=>{closeSheet($('rankDlg'));paused=false;if(run)next()};
+function openRank(v){rankView=v||rankView;paused=true;cancelAnimationFrame(raf);renderRank();$('rankBody').scrollTop=0;openSheet($('rankDlg'))}
+const rankClose=()=>{closeSheet($('rankDlg'));paused=false;if(run||qa)next()};
 $('trophy').addEventListener('click',()=>openRank());
 $('rankX').addEventListener('click',rankClose);
 $('rankDlg').addEventListener('cancel',e=>{e.preventDefault();rankClose()});
@@ -886,23 +876,51 @@ $('rankDlg').addEventListener('click',e=>{if(e.target===$('rankDlg'))rankClose()
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankView=b.dataset.v;renderRank()}});
 $('rankBody').addEventListener('click',e=>{const b=e.target.closest('#rankPer button');if(b){rankPer=b.dataset.p;renderRank()}});
 // ---- Arcade « Pluie de notes » : les notes arrivent de la droite, il faut les nommer avant la clé ----
-const ARC_TR=['noms','clavier'];
+const ARC_TR=['noms','clavier'],QA_CFG={theorie:{lim:10,min:3,per:5,u:'q'},melodies:{lim:4,min:1.2,per:2,u:'m'}};
 let arc=null;
+const arcG=()=>arc||(qa&&{wave:qa.wave,score:Math.max(0,S.pts-qa.pts0),lives:qa.lives});
 function arcPool(){const tr=T(),set=new Set();LVS().forEach((l,i)=>{if(i<tr.open&&l.kb==null&&l.r)notesOf(l).forEach(k=>set.add(k))});return[...set]}
 function arcCard(){
   const best=S.arcade?.[S.track]||0;
-  return`<div class="card arc"><h3><span>🎮 Arcade</span><span class="streak">${best?'🏆 '+fmt(best):''}</span></h3><p class="muted">Pluie de notes : ${piano()?'jouez':'nommez'}-les avant la clé. 3 vies.</p><div class="btns"><button class="go" data-act="arc">Jouer</button></div></div>`;
+  return`<div class="card arc"><h3><span>🎮 Arcade</span><span class="streak">${best?'🏆 '+fmt(best):''}</span></h3><p class="muted">${theo()?'Survie : un maximum de bonnes réponses, de plus en plus vite. 3 vies.':melo()?'Survie : enchaînez les mélodies, de plus en plus vite. 3 vies.':`Pluie de notes : ${piano()?'jouez':'nommez'}-les avant la clé. 3 vies.`}</p><div class="btns"><button class="go" data-act="arc">Jouer</button></div></div>`;
 }
 function arcStart(){
-  stopRace();rhyStop();run=null;lastRes=null;cancelAnimationFrame(raf);arcStop();
+  stopQa();rhyStop();run=null;lastRes=null;cancelAnimationFrame(raf);arcStop();
   const pool=arcPool(),clefs=['G','F'].filter(c=>pool.some(k=>k[0]===c));
   arc={pool,clefs,notes:[],lives:3,score:0,hits:0,wave:1,speed:46,gap:80,t:performance.now(),start:performance.now()+2400,last:null};
   combo=0;renderAnswers();$('hintTxt').textContent=piano()?"Touchez la touche de la note la plus à gauche (celle avec le repère), avant qu'elle atteigne la clé. Clavier d'ordinateur : touches 1 à 7.":"Nommez la note la plus à gauche (celle avec le repère), avant qu'elle atteigne la clé. Clavier d'ordinateur : touches 1 à 7.";
   $('fb').className='';$('q').textContent='';setView();applyRotate();render();scrollTo({top:0,behavior:'smooth'});
   arc.raf=requestAnimationFrame(arcLoop);
 }
+// ---- Arcade « Survie » (Théorie, Mélodies) : 3 vies, le temps de réponse raccourcit à chaque vague ----
+function qaStart(){
+  rhyStop();run=null;lastRes=null;cancelAnimationFrame(raf);arcStop();stopQa();
+  const tr=T(),c=QA_CFG[S.track],lvs=LVS().map((l,i)=>i).filter(i=>i<tr.open&&LVS()[i].kb==null);
+  qa={lvs:lvs.length?lvs:[0],lives:3,hits:0,wave:1,lim:c.lim,pts0:S.pts};qa.lv=qa.lvs[qa.lvs.length-1];
+  combo=0;last=null;hint=false;renderAnswers();setView();rotPaused=false;applyRotate();render();next();scrollTo({top:0,behavior:'smooth'});
+}
+function stopQa(){if(qa){qa=null;cancelAnimationFrame(raf);$('timer').style.width='0'}}
+function qaRes(ok,wait){
+  const c=QA_CFG[S.track],q=qa;
+  if(ok){q.hits++;
+    if(q.hits%c.per===0){q.wave++;q.lim=Math.max(c.min,Math.round(q.lim*.85*10)/10);S.pts+=10*q.wave;$('fb').textContent+=` · Vague ${q.wave} ! ${fr(q.lim)} s ${c.u==='m'?'par note':'par question'}`}
+    if(q.hits%(c.per*5)===0&&q.lives<5){q.lives++;$('fb').textContent+=' · +1 vie ❤️'}
+  }else{q.lives--;$('stage').classList.remove('hurt');void $('stage').offsetWidth;$('stage').classList.add('hurt')}
+  arcBar();save();render();
+  if(q.lives<=0){setTimeout(()=>{if(qa===q)qaEnd(false)},wait+400);return}
+  setTimeout(()=>{if(qa===q)next()},wait);
+}
+function qaEnd(quit){
+  if(!qa)return;
+  const a=qa;stopQa();busy=false;mel=null;
+  const score=Math.max(0,S.pts-a.pts0);S.arcade=S.arcade||{};const prev=S.arcade[S.track]||0,rec=score>prev;
+  if(rec)S.arcade[S.track]=score;
+  S.arcWave=Math.max(S.arcWave||0,a.wave);
+  lastRes={kind:'arc',pass:true,track:S.track,score,prev,rec:rec&&score>0,wave:a.wave,hits:a.hits,quit,u:QA_CFG[S.track].u};
+  combo=0;$('fb').textContent='';save();renderAnswers();setView();applyRotate();render();scrollTo({top:0,behavior:'smooth'});
+}
 function arcStop(){if(arc){cancelAnimationFrame(arc.raf);arc=null}}
-function arcBar(){$('runT').textContent=`Vague ${arc.wave} · ${fmt(arc.score)} pts`;$('dots').innerHTML=`<span class="hearts" aria-label="${arc.lives} vie${arc.lives>1?'s':''}">${'❤️'.repeat(Math.max(0,arc.lives))}${'🤍'.repeat(Math.max(0,3-arc.lives))}</span>`}
+function arcBar(){const arc=arcG();$('runT').textContent=`Vague ${arc.wave} · ${fmt(arc.score)} pts`;$('dots').innerHTML=`<span class="hearts" aria-label="${arc.lives} vie${arc.lives>1?'s':''}">${'❤️'.repeat(Math.max(0,arc.lives))}${'🤍'.repeat(Math.max(0,3-arc.lives))}</span>`}
 function arcSay(t,c){$('fb').className=c||'';$('fb').textContent=t}
 function arcSpawn(){let k,g=0;do k=arc.pool[Math.floor(Math.random()*arc.pool.length)];while(k===arc.last&&arc.pool.length>1&&++g<10);arc.last=k;return{k,x:378,gold:arc.hits>3&&Math.random()<.08}}
 function arcLoop(){
@@ -954,8 +972,8 @@ function arcEnd(quit){
   const a=arc;cancelAnimationFrame(a.raf);arc=null;
   S.arcade=S.arcade||{};const prev=S.arcade[S.track]||0,rec=a.score>prev;
   if(rec)S.arcade[S.track]=a.score;
-  S.pts+=a.score;
-  lastRes={kind:'arc',pass:true,track:S.track,score:a.score,prev,rec:rec&&a.score>0,wave:a.wave,hits:a.hits,quit};
+  S.pts+=a.score;S.arcWave=Math.max(S.arcWave||0,a.wave);
+  lastRes={kind:'arc',pass:true,track:S.track,score:a.score,prev,rec:rec&&a.score>0,wave:a.wave,hits:a.hits,quit,u:'n'};
   combo=0;$('fb').textContent='';save();renderAnswers();setView();applyRotate();render();scrollTo({top:0,behavior:'smooth'});
 }
 function arcDraw(now){
@@ -1019,7 +1037,7 @@ function renderHome(){
   const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0,cs=sel??stepOf();
   const RR=lastRes&&lastRes.track===S.track?lastRes:null,stepRes=RR&&(RR.kind==='ex'||RR.kind==='bil')&&RR.lv===lv;
   let h=RR&&(stepRes||RR.kind==='rev'||RR.kind==='defi'||RR.kind==='arc')?resHTML(RR):'';
-  h+=`<div class="games">${RR?.kind!=='defi'?defiCard():''}${ARC_TR.includes(S.track)&&RR?.kind!=='arc'?arcCard():''}</div>`;
+  h+=`<div class="games">${RR?.kind!=='defi'?defiCard():''}${(ARC_TR.includes(S.track)||QA_CFG[S.track])&&RR?.kind!=='arc'?arcCard():''}</div>`;
   const steps=STEPSf().map((x,k)=>{const done=k<3?ex>k:st>0,open=k<=ex;
     return`<li class="${done?'done':''}${k===cs?' sel':''}"><button data-act="pick" data-k="${k}" ${open?'':'disabled'} aria-label="${x.t}, ${x.s}${done?', réussi':open?'':', verrouillé'}"><span class="c">${done?(k===3?'★':'✓'):open?(k===3?'B':k+1):'🔒︎'}</span><span>${x.t}<br>${x.s}</span></button></li>`}).join('');
   if(!stepRes){
@@ -1037,8 +1055,9 @@ function renderHome(){
 function render(){
   const tr=T(),L=LV(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0;
   document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tr===S.track);b.innerHTML=TN[b.dataset.tr]+(b.dataset.tr!=='melodies'&&dueLevels(b.dataset.tr).length?'<i title="Révision conseillée"></i>':'')});
-  $('lvname').innerHTML=(run?.kind==='defi'?`Défi du jour · ${TN[S.track]}<small>Niveau ${vlv()+1} · ${L.t}</small>`:(run?.kind==='rev'?`Révision · niveau ${vlv()+1} · ${L.t}`:`Niveau ${lv+1} · ${L.t}`)+`<small>${L.s}</small>`)+(lessonOf()&&!run?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
+  $('lvname').innerHTML=(run?.kind==='defi'?`Défi du jour · ${TN[S.track]}<small>Niveau ${vlv()+1} · ${L.t}</small>`:(run?.kind==='rev'?`Révision · niveau ${vlv()+1} · ${L.t}`:`Niveau ${lv+1} · ${L.t}`)+`<small>${L.s}</small>`)+(lessonOf()&&!run&&!qa?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
   if(arc)$('lvname').innerHTML=`Arcade · Pluie de notes<small>${TN[S.track]} · notes des niveaux débloqués</small>`;
+  if(qa)$('lvname').innerHTML=`Arcade · Survie<small>${TN[S.track]} · niveau ${vlv()+1} · ${esc(L.t)}</small>`;
   $('pts').textContent=fmt(S.pts);
   const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;
   $('combo').hidden=combo<2;$('combo').textContent=`Combo ${combo}`+(mult>1?` · ×${mult}`:'');
@@ -1047,7 +1066,7 @@ function render(){
   $('acc').textContent=st>0?'Validé':`${done}/4 étapes`;
   $('accBar').style.width=done/4*100+'%';
   const b=tr.bil[lv],m=lvMem(S.track,lv);
-  $('crit').innerHTML=`<span>Exercices réussis</span><b>${Math.min(ex,3)}/3</b><span>Meilleur bilan (★ à ${ONE()}, ★★ à ${(BILN()-1)}, ★★★ à ${BILN()})</span><b>${b?b.ok+'/'+BILN():'–'}</b><span>${rhy()?`Écart moyen au bilan (max ${Math.round(limOf(LVS()[lv])*1000)} ms)`:`Temps médian au bilan (max ${fr(limOf(LVS()[lv]))} s)`}</span><b>${b?(rhy()?Math.round(b.med*1000)+' ms':fr(b.med)+' s'):'–'}</b><span>Mémoire estimée du niveau</span><b>${st>0&&m.n?Math.round(m.r*100)+' %':'–'}</b><span>Record chrono 60 s</span><b>${tr.best[lv]??'–'}</b>`;
+  $('crit').innerHTML=`<span>Exercices réussis</span><b>${Math.min(ex,3)}/3</b><span>Meilleur bilan (★ à ${ONE()}, ★★ à ${(BILN()-1)}, ★★★ à ${BILN()})</span><b>${b?b.ok+'/'+BILN():'–'}</b><span>${rhy()?`Écart moyen au bilan (max ${Math.round(limOf(LVS()[lv])*1000)} ms)`:`Temps médian au bilan (max ${fr(limOf(LVS()[lv]))} s)`}</span><b>${b?(rhy()?Math.round(b.med*1000)+' ms':fr(b.med)+' s'):'–'}</b><span>Mémoire estimée du niveau</span><b>${st>0&&m.n?Math.round(m.r*100)+' %':'–'}</b><span>Record arcade (${TN[S.track]})</span><b>${S.arcade?.[S.track]?fmt(S.arcade[S.track])+' pts':'–'}</b>`;
   $('levels').innerHTML=LVS().map((l,i)=>{const lk=i>=tr.open,s=tr.stars[i]||0,mm=s>0?lvMem(S.track,i):null,e=Math.min(tr.ex[i]||0,3);
     return`<li><button data-lv="${i}" ${lk?'disabled':''} class="${i===lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span>${lk?'<span>🔒︎</span>':`<span class="lvr">${mm?.due?'<span class="mem due">à revoir</span>':''}${s?starHTML(s):`<span class="mem">${e}/4</span>`}</span>`}</button></li>`}).join('');
   const wk=Object.entries(S.st).filter(([,v])=>v[1]>=3&&v[0]<v[1]).map(([k,v])=>[k,v[0]/v[1],v]).sort((a,b)=>a[1]-b[1]).slice(0,6);
@@ -1055,9 +1074,7 @@ function render(){
   const all=Object.keys(TRACKS).flatMap(k=>dueLevels(k).map(d=>({k,...d})));
   $('revAside').innerHTML=all.length?`<div class="revs">${all.map(d=>`<button data-rk="${d.k}" data-lv="${d.lv}"><span>${TN[d.k]} · niveau ${d.lv+1}<br><small>${d.due} à revoir · mémoire ${Math.round(d.r*100)} %</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`:'<p class="muted">Rien à réviser pour l\'instant. Les niveaux validés reviendront ici quand leur mémoire estimée passera sous 90 %.</p>';
   $('sndBtn').setAttribute('aria-pressed',S.snd);
-  if(race){const left=Math.max(0,Math.ceil((race.end-performance.now())/1000));$('raceLeft').textContent=left+' s';$('raceOk').textContent=race.ok+' juste'+(race.ok>1?'s':'')}
-  $('raceInfo').hidden=!race;
-  if(!run&&!race)renderHome();
+  if(!run&&!qa)renderHome();
 }
 
 // ---- Rotation : les niveaux à deux octaves se jouent en paysage sur téléphone ----
@@ -1067,9 +1084,9 @@ function applyRotate(){
   const r=needRotate(),was=document.body.classList.contains('rot');
   document.body.classList.toggle('rot',r);
   document.body.classList.toggle('two',!arc&&LV().kb!=null);
-  if(r&&!was){stopRace();cancelAnimationFrame(raf);rotPaused=true;$('timer').style.width='0'}
+  if(r&&!was){cancelAnimationFrame(raf);rotPaused=true;$('timer').style.width='0'}
   if(!r&&rotPaused){rotPaused=false;if(!paused)next()}
-  if(!run&&!race)renderHome();
+  if(!run&&!qa)renderHome();
 }
 let rotPaused=false;
 portraitMQ.addEventListener?.('change',applyRotate);
@@ -1078,7 +1095,7 @@ const lessonOf=()=>window.COURS?.[S.track]?.[T().lv];
 let infoMode=false;
 function openLesson(){
   const c=lessonOf();if(!c)return;
-  stopRace();paused=true;cancelAnimationFrame(raf);
+  paused=true;cancelAnimationFrame(raf);
   $('lessonT').textContent=c.t;
   $('lessonK').textContent=`${TN[S.track]} · niveau ${T().lv+1}`;
   $('lessonBody').innerHTML=c.h;$('lessonBody').scrollTop=0;infoMode=false;$('lessonGo').textContent='J’ai compris, à moi de jouer';
@@ -1088,13 +1105,13 @@ function openLesson(){
 // Première visite d'un niveau : la leçon s'ouvre d'elle-même (pas par-dessus une autre fenêtre)
 function maybeLesson(){
   if(!lessonOf()||S.seen?.[S.track+':'+T().lv])return;
-  if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open)return;
+  if($('dlg').open||$('lessonDlg').open||$('rankDlg').open)return;
   openLesson();
 }
-const lessonClose=go=>{closeSheet($('lessonDlg'));paused=false;if(run)next();else if(go===true&&!infoMode)startStep(stepOf());else render()};
+const lessonClose=go=>{closeSheet($('lessonDlg'));paused=false;if(run||qa)next();else if(go===true&&!infoMode)startStep(stepOf());else render()};
 // Explication de la courbe de l'oubli (illustration : rappel e^(-t/S), S plus grand après chaque révision)
 function openInfo(){
-  stopRace();paused=true;cancelAnimationFrame(raf);infoMode=true;
+  paused=true;cancelAnimationFrame(raf);infoMode=true;
   const W=300,H=130,x=d=>40+d*(W-50)/14,y=r=>12+(1-r)*(H-34);
   let free='',rev='';
   for(let t=0;t<=14;t+=.1)free+=(t?'L':'M')+x(t).toFixed(1)+' '+y(Math.exp(-t/1.2)).toFixed(1);
@@ -1112,51 +1129,9 @@ $('lessonDlg').addEventListener('cancel',e=>{e.preventDefault();lessonClose()});
 $('lessonDlg').addEventListener('click',e=>{if(e.target===$('lessonDlg'))lessonClose()});
 $('lvname').addEventListener('click',e=>{if(e.target.id==='lessonBtn')openLesson()});
 $('dlg').addEventListener('close',()=>setTimeout(maybeLesson,50));
-// ---- Contre-la-montre ----
+// ---- Fenêtres ----
 const openSheet=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}d.focus()};
 const closeSheet=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
-function raceIntro(){
-  if(needRotate())return;
-  stopRace();paused=true;cancelAnimationFrame(raf);
-  const best=T().best[T().lv];
-  $('raceT').textContent='Contre-la-montre';
-  $('raceBody').innerHTML=`<p>Un maximum de ${theo()?'bonnes réponses':'notes justes'} en ${RACE} secondes, sur le niveau « ${esc(LV().t)} — ${esc(LV().s)} ».</p><p class="muted" style="margin-top:-8px">${best!=null?`Votre record : <b>${best}</b>.`:'Pas encore de record sur ce niveau.'} Les erreurs ne retirent rien, mais cassent le combo.</p>`;
-  $('raceGo').textContent="C'est parti";
-  openSheet($('raceDlg'));
-}
-function startRace(){
-  closeSheet($('raceDlg'));paused=false;combo=0;renderAnswers();
-  race={end:performance.now()+RACE*1000,ok:0,ko:0};
-  const tick=()=>{
-    if(!race)return;
-    const left=(race.end-performance.now())/1000;
-    $('timer').style.width=Math.max(0,left/RACE*100)+'%';
-    $('raceLeft').textContent=Math.max(0,Math.ceil(left))+' s';
-    if(left<=0)return endRace();
-    race.raf=requestAnimationFrame(tick);
-  };
-  setView();render();next();tick();
-}
-function stopRace(){if(race){cancelAnimationFrame(race.raf);race=null;$('raceInfo').hidden=true;$('timer').style.width='0'}}
-function endRace(){
-  const r=race;stopRace();paused=true;busy=true;
-  const tr=T(),best=tr.best[tr.lv],rec=best==null||r.ok>best;
-  if(rec)tr.best[tr.lv]=r.ok;
-  const bonus=rec&&best!=null?50:0;S.pts+=bonus;save();render();
-  $('raceT').textContent=rec&&best!=null?'Nouveau record !':'Temps écoulé !';
-  $('raceBody').innerHTML=`<div class="big">${r.ok} ${theo()?'bonne'+(r.ok>1?'s':'')+' réponse'+(r.ok>1?'s':''):'note'+(r.ok>1?'s':'')}</div><p>${r.ko} erreur${r.ko>1?'s':''}`+
-    (best==null?' · premier record enregistré.':rec?` · ancien record : ${best}. +${bonus} pts`:` · record : ${best}.`)+'</p>';
-  $('raceGo').textContent='Rejouer';
-  openSheet($('raceDlg'));
-  if(rec&&best!=null){$('stage').classList.remove('win');void $('stage').offsetWidth;$('stage').classList.add('win')}
-}
-$('raceBtn').addEventListener('click',raceIntro);
-$('raceGo').addEventListener('click',startRace);
-const raceClose=()=>{closeSheet($('raceDlg'));paused=false;busy=false;setView();render()};
-$('raceNo').addEventListener('click',raceClose);
-$('raceX').addEventListener('click',raceClose);
-$('raceDlg').addEventListener('cancel',e=>{e.preventDefault();raceClose()});
-$('raceDlg').addEventListener('click',e=>{if(e.target===$('raceDlg'))raceClose()});
 
 // ---- Commandes ----
 $('answers').addEventListener('click',e=>{
@@ -1166,8 +1141,8 @@ $('answers').addEventListener('click',e=>{
   if(melo()){if(b.dataset.s)meloKey(-2,b,+b.dataset.s);else if(b.dataset.i)meloKey(+b.dataset.i,b);return}
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
-addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||race)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(arc&&k>=1&&k<=7){e.preventDefault();arcAnswer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`));return}if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
-const changeLevel=()=>{arcStop();rhyStop();rq=null;stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
+addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||qa)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(arc&&k>=1&&k<=7){e.preventDefault();arcAnswer(k-1,$('answers').querySelector(`[data-i="${k-1}"]`));return}if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
+const changeLevel=()=>{arcStop();rhyStop();rq=null;stopQa();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
   if(a==='pick'){sel=k;lastRes=null;renderHome()}
@@ -1179,12 +1154,12 @@ $('home').addEventListener('click',e=>{
   else if(a==='info')openInfo();
   else if(a==='defi')startDefi();
   else if(a==='test')startStep(3,true);
-  else if(a==='arc')arcStart();
+  else if(a==='arc')QA_CFG[S.track]?qaStart():arcStart();
 });
-$('quit').addEventListener('click',()=>{if(arc){arcEnd(true);return}rhyStop();rq=null;if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
+$('quit').addEventListener('click',()=>{if(arc){arcEnd(true);return}if(qa){qaEnd(true);return}rhyStop();rq=null;if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
 $('revAside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.track!==b.dataset.rk){S.track=b.dataset.rk;changeLevel()}startReview(+b.dataset.lv)});
 $('memInfo2').addEventListener('click',openInfo);
-addEventListener('keydown',e=>{if(e.key==='Enter'&&!run&&!race&&!document.querySelector('dialog[open]')&&e.target===document.body){const g=$('home').querySelector('.go');if(g){e.preventDefault();g.click()}}});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!run&&!qa&&!document.querySelector('dialog[open]')&&e.target===document.body){const g=$('home').querySelector('.go');if(g){e.preventDefault();g.click()}}});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;T().lv=+b.dataset.lv;changeLevel();scrollTo({top:0,behavior:'smooth'})});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.tr===S.track)return;S.track=b.dataset.tr;changeLevel()});
 $('sndBtn').addEventListener('click',()=>{S.snd=!S.snd;save();render()});
@@ -1195,7 +1170,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='15';
+const APP_VERSION='16';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;

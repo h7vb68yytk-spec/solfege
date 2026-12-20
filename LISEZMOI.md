@@ -53,18 +53,23 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   avec en priorité les notions à revoir. Le premier essai du jour rapporte un bonus (100 points, +10 par jour
   d'affilée, jusqu'à +100) et prolonge la série 🔥 ; un jour sans défi remet la série à zéro.
 - **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 23 badges (premiers pas, niveaux validés, étoiles,
-  parcours terminés, combos, chrono, révisions, séries de défis, points). Un message s'affiche quand on en gagne un ;
+  parcours terminés, combos, arcade, révisions, séries de défis, points). Un message s'affiche quand on en gagne un ;
   les badges pas encore obtenus montrent leur progression.
 - **Classement familial** (bouton 🏆, onglet « Classement familial ») : les profils du téléphone classés par points,
   « cette semaine » (depuis lundi) ou « depuis le début », avec étoiles, badges et série en cours.
   Les profils super testeur sont hors classement. Tout reste sur le téléphone.
 - **Test de passage** : sur un niveau pas encore validé, « Je connais déjà : test de passage » lance directement
   le bilan. Réussi, il valide le niveau (exercices compris) et ouvre le suivant ; raté, rien n'est perdu.
-- **Arcade « Pluie de notes »** (parcours Noms et Clavier) : les notes arrivent de la droite et il faut les nommer
-  ou les jouer avant qu'elles touchent la clé. 3 vies, une vague plus rapide toutes les 10 notes, une vie bonus
-  toutes les 25 notes, notes dorées à ×3. Notes de tous les niveaux débloqués (les deux clés si la clé de fa est
-  débloquée). Record par profil, visible dans le classement familial (onglet « Arcade »).
-- **Chrono** : contre-la-montre de 60 secondes sur le niveau en cours, avec un record par niveau.
+- **Arcade** (carte 🎮 sur l'accueil ; remplace l'ancien mode Chrono depuis la version 16) :
+  - *Pluie de notes* (Noms et Clavier) : les notes arrivent de la droite et il faut les nommer ou les jouer avant
+    qu'elles touchent la clé. 3 vies, une vague plus rapide toutes les 10 notes, une vie bonus toutes les 25 notes,
+    notes dorées à ×3. Notes de tous les niveaux débloqués (les deux clés si la clé de fa est débloquée).
+  - *Survie* (Théorie et Mélodies) : questions ou mélodies tirées des niveaux débloqués, 3 vies ; à chaque vague
+    (5 bonnes réponses, ou 2 mélodies), le temps de réponse raccourcit (Théorie : 10 s puis −15 % par vague,
+    3 s minimum ; Mélodies : 4 s par note, 1,2 s minimum). Une erreur ou un temps écoulé coûte une vie.
+  - Record par profil et par parcours, visible dans le classement familial (onglet « Arcade ») et dans le
+    panneau du niveau. Le badge « Éclair » s'obtient en atteignant la vague 5 (déjà acquis avec un ancien record
+    chrono de 30).
 
 ## Mise en ligne avec GitHub Pages (une seule fois)
 
