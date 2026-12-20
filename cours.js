@@ -246,5 +246,41 @@
       tip('Repérez d’abord la clé, puis la première note ; le reste se lit par mouvements (monte, descend, répète).') }
   ];
 
-  window.COURS = { noms, clavier, theorie, melodies };
+  // ---------- Rythme ----------
+  const rh = (cells, meter = 4) => { const r = window.RHY.svg(window.RHY.fromCells(cells, meter)); return `<svg viewBox="0 30 ${r.w} 125" role="img" style="width:100%;max-width:${Math.round(r.w * 1.25)}px">${r.svg}</svg>`; };
+  const rythme = [
+    { t: 'Noires et blanches', h:
+      P('Le <b>rythme</b>, c’est la durée des notes. Il s’appuie sur une <b>pulsation</b> régulière, comme le tic-tac du métronome : chaque clic est un <b>temps</b>.') +
+      F(rh(['1 1 2', '4']), 'Noire = 1 temps · blanche = 2 temps · ronde = 4 temps') +
+      P('Ici, les notes sont écrites sur <b>une seule ligne</b> : seule la durée compte. Le <b>4/4</b> indique 4 temps par mesure.') +
+      P('Dans l’exercice : touchez le grand bouton, écoutez <b>une mesure de décompte</b> (1, 2, 3, 4 ; le premier clic est plus aigu), puis tapez <b>au début de chaque note</b>. Gardez le doigt appuyé pendant les blanches et les rondes. Le bouton « Écouter le rythme » le joue d’abord pour vous.') +
+      tip('Comptez à voix haute « 1, 2, 3, 4 » en même temps que le métronome : c’est la meilleure façon de rester en place.') },
+    { t: 'Les silences', h:
+      P('Un <b>silence</b> se compte comme une note, mais sans jouer. Le <b>soupir</b> vaut 1 temps (comme la noire), la <b>demi-pause</b> 2 temps (comme la blanche) : c’est un petit rectangle posé <b>sur</b> la ligne.') +
+      F(rh(['1 r1 1 1', '2 r2']), 'Noire, soupir, noire, noire | blanche, demi-pause') +
+      tip('Pendant un silence, ne tapez pas mais continuez à compter. Une frappe en trop compte comme une erreur.') },
+    { t: 'Les croches', h:
+      P('Une <b>croche</b> dure <b>½ temps</b>. Deux croches reliées par une barre font donc 1 temps, comme une noire.') +
+      F(rh(['1 .5 .5 1 1', '.5 .5 .5 .5 2']), 'Comptez « 1, 2 et, 3, 4 » puis « 1 et 2 et 3, (4) »') +
+      tip('Dites « et » entre deux temps : la première croche tombe sur le chiffre, la deuxième sur le « et ».') },
+    { t: 'Les notes pointées', h:
+      P('Le <b>point</b> ajoute la moitié de la durée : <b>noire pointée</b> = 1 temps ½, <b>blanche pointée</b> = 3 temps.') +
+      F(rh(['1.5 .5 1 1', '3 1']), 'Noire pointée et croche, noire, noire | blanche pointée, noire') +
+      P('La noire pointée est presque toujours suivie d’une croche : ensemble, elles font 2 temps. Tapez sur « 1 », puis sur le « et » du 2<sup>e</sup> temps.') +
+      tip('Pensez « 1, 2 et » : la noire pointée couvre « 1, 2 », la croche tombe sur « et ».') },
+    { t: 'La mesure à 3 temps', h:
+      P('Le chiffre du haut indique le <b>nombre de temps par mesure</b>. En <b>3/4</b>, il y a 3 temps : c’est la mesure de la valse. Le premier temps est le plus marqué.') +
+      F(rh(['1 1 1', '3'], 3), 'Trois noires | une blanche pointée remplit la mesure') +
+      tip('Le décompte ne dure plus que 3 clics : écoutez bien « 1, 2, 3 » avant de démarrer.') },
+    { t: 'Sans métronome', h:
+      P('Le métronome ne joue plus que le <b>décompte</b>. Ensuite, c’est à vous de garder la pulsation régulière, sans accélérer ni ralentir.') +
+      F(rh(['1 1 .5 .5 1', '1.5 .5 2'])) +
+      tip('Battez la mesure avec le pied ou hochez la tête : une pulsation dans le corps aide à tenir le tempo.') },
+    { t: 'Plus vite', h:
+      P('Tempo plus rapide (<b>92</b> à la noire), avec des mesures à 4 et à 3 temps mélangées.') +
+      P('Avant de démarrer, lisez d’abord le <b>chiffre de la mesure</b>, puis repérez les passages délicats (croches, notes pointées, silences).') +
+      tip('Le tempo s’écrit « 92 à la noire » : 92 noires par minute, soit un peu plus d’une par seconde.') }
+  ];
+
+  window.COURS = { noms, clavier, theorie, melodies, rythme };
 })();

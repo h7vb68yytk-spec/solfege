@@ -9,6 +9,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 |---|---|
 | `index.html` | L'application |
 | `theorie.js` | Le module de théorie (niveaux et questions) |
+| `rythme.js` | Le module de lecture rythmique (niveaux, rythmes, dessin) |
 | `melodies.js` | Le module des mélodies (airs, mélodies inventées, dessin) |
 | `cours.js` | Les leçons de chaque niveau |
 | `manifest.json` | Nom, icône et couleurs de l'application installée |
@@ -18,7 +19,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 
 ## Parcours et jeu
 
-- **Quatre parcours**, chacun avec ses niveaux :
+- **Cinq parcours**, chacun avec ses niveaux :
   - **Noms** : on nomme la note lue sur la portée ;
   - **Clavier** : on touche la bonne touche d'un clavier d'une octave (les repères écrits disparaissent au fil des niveaux) ;
     à partir du niveau 7, le clavier passe à **deux octaves en mode paysage** : il faut jouer la note
@@ -28,6 +29,12 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
   - **Mélodies** : de courtes phrases de 2 mesures à jouer note par note sur le clavier (airs connus du domaine
     public et mélodies inventées), en clé de sol puis en clé de fa. Une mélodie est réussie avec au plus une erreur ;
     elle est rejouée en rythme à la fin. Les exercices comptent 4 mélodies (3 à réussir), le bilan 6.
+  - **Rythme** : lecture rythmique sur une ligne. Une mesure de décompte, puis on tape chaque note sur un grand
+    bouton (barre d'espace sur ordinateur), en gardant le doigt appuyé sur les notes longues. L'application mesure
+    l'écart de chaque frappe : à ±75 ms c'est juste, à ±150 ms un peu décalé, au-delà c'est une erreur.
+    Un décalage constant (son du téléphone, casque Bluetooth) est appris et compensé.
+    Niveaux : noires et blanches, silences, croches, notes pointées, 3/4, sans métronome, plus vite.
+    L'exercice 3 s'appelle « Précision » et le bilan se juge sur l'écart moyen (★ à 100 ms, ★★ à 75 ms, ★★★ à 50 ms).
 - **Leçons** : chaque niveau a sa leçon courte (explication, illustration, astuce). Elle s'ouvre automatiquement
   la première fois qu'on entre dans le niveau ; le lien **Revoir la leçon**, sous le titre du niveau, la rouvre.
 - **Points** : 10 par bonne réponse, multipliés par le **combo** (×2 dès 5 bonnes réponses d'affilée, ×3 dès 10, ×4 dès 20),
@@ -45,7 +52,7 @@ Elle s'installe sur un téléphone comme une application et fonctionne hors lign
 - **Défi du jour** : 10 questions de tous les parcours (dont une mélodie), les mêmes toute la journée,
   avec en priorité les notions à revoir. Le premier essai du jour rapporte un bonus (100 points, +10 par jour
   d'affilée, jusqu'à +100) et prolonge la série 🔥 ; un jour sans défi remet la série à zéro.
-- **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 20 badges (premiers pas, niveaux validés, étoiles,
+- **Badges** (bouton 🏆 en haut, onglet « Mes badges ») : 21 badges (premiers pas, niveaux validés, étoiles,
   parcours terminés, combos, chrono, révisions, séries de défis, points). Un message s'affiche quand on en gagne un ;
   les badges pas encore obtenus montrent leur progression.
 - **Classement familial** (bouton 🏆, onglet « Classement familial ») : les profils du téléphone classés par points,

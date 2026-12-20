@@ -126,7 +126,19 @@ button.row:active,button.row:hover{background:var(--card)}
 #choices button{min-height:58px;font-size:17px;font-weight:600;line-height:1.2;padding:6px 10px}
 #choices button.ok{background:var(--acc);color:#fff;border-color:var(--acc)}
 #choices button.ko{background:var(--bad);color:#fff;border-color:var(--bad)}
-#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:430px){#tabs button{font-size:14px}}
+#rhy{display:grid;gap:10px}
+#beats{display:flex;justify-content:center;gap:12px;min-height:22px}
+#beats i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .06s}
+#beats i.on{background:var(--acc)}#beats i.on.one{background:var(--bad)}
+#pad{width:100%;min-height:150px;border-radius:18px;font-size:22px;font-weight:800;line-height:1.25;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:10px}
+#pad small{display:block;font-size:15px;font-weight:400;color:var(--soft);margin-top:4px}
+#pad.go{background:var(--acc);color:light-dark(#fff,#0b0c0e);border:0}
+#pad.go small{color:inherit;opacity:.85}
+#pad.hit{background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+#pad:disabled{opacity:.6}
+.rhyAct{display:flex;justify-content:center}
 .hb{display:flex;gap:8px;align-items:center}
 #trophy{background:#ffffff1a;border:0;border-radius:50%;width:44px;padding:0;font-size:21px;color:var(--bandInk)}
 #rankDlg{width:min(520px,100%)}
@@ -149,7 +161,7 @@ button.row:active,button.row:hover{background:var(--card)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:calc(100% - 28px);text-align:center;box-shadow:0 6px 20px #0004}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:400px){header h1{font-size:21px}#who{padding-right:10px}}
-#tabs button{padding:0 4px}
+#tabs button{padding:0 2px}
 .defi h3{display:flex;justify-content:space-between;gap:10px}
 .streak{font-weight:600}
 .lessonLink{background:none;border:0;padding:0;min-height:30px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -241,7 +253,7 @@ body.rot #piano{visibility:hidden}
 <header><div><h1>Lecture de notes</h1><span class="hb"><button id="trophy" title="Badges et classement familial" aria-label="Badges et classement familial">🏆</button><button id="who" title="Changer de profil">Profil</button></span><p style="flex-basis:100%">Lisez la note, nommez-la ou jouez-la, et apprenez la théorie. Chaque niveau maîtrisé rapporte des étoiles.</p></div></header>
 <main>
 <section>
-  <div id="tabs" role="group" aria-label="Parcours"><button data-tr="noms">Noms</button><button data-tr="clavier">Clavier</button><button data-tr="theorie">Théorie</button><button data-tr="melodies">Mélodies</button></div>
+  <div id="tabs" role="group" aria-label="Parcours"><button data-tr="noms">Noms</button><button data-tr="clavier">Clavier</button><button data-tr="theorie">Théorie</button><button data-tr="melodies">Mélodies</button><button data-tr="rythme">Rythme</button></div>
   <div class="top">
     <div class="lv" id="lvname">Niveau 1</div>
     <div class="tools">
@@ -319,6 +331,7 @@ body.rot #piano{visibility:hidden}
 </main>
 <script src="theorie.js"></script>
 <script src="melodies.js"></script>
+<script src="rythme.js"></script>
 <script src="cours.js"></script>
 <script>
 {
@@ -350,14 +363,19 @@ const TRACKS={
   {t:'Les bémols',s:'Touches noires · clé de sol',r:[['G',28,41]],kb:28,acc:'f',lab:'mid',med:6},
   {t:'Dièses et bémols, chrono',s:'5 secondes par note',r:[['G',28,41]],kb:28,acc:'sf',lab:'mid',lim:5}]},
  theorie:{levels:window.THEORY.levels,dlim:8},
- melodies:{levels:window.MELO.levels,dlim:4}
+ melodies:{levels:window.MELO.levels,dlim:4},
+ rythme:{levels:window.RHY.levels,dlim:.1}
 };
 const SLOW=5,WEIGHT=[0,16,8,4,2,1],RACE=60;
 // Chaque niveau : 3 exercices courts, puis un bilan qui ouvre le niveau suivant.
-const SZ={melodies:{ex:4,ok:3,bil:6}},REV_N=10,DAY=864e5;
+const SZ={melodies:{ex:4,ok:3,bil:6},rythme:{ex:4,ok:3,bil:6}},REV_N=10,DAY=864e5;
 const EXN=()=>SZ[S.track]?.ex||8,EXOK=()=>SZ[S.track]?.ok||6,BILN=()=>SZ[S.track]?.bil||12,ONE=()=>Math.ceil(BILN()*.83);
-const QN=n=>n+(melo()?' mélodies':' questions'),GOOD=()=>melo()?'mélodies réussies':'bonnes réponses';
-const STEPS=[{t:'Exercice 1',s:'Découverte'},{t:'Exercice 2',s:'Entraînement'},{t:'Exercice 3',s:'Rapidité'},{t:'Bilan',s:'Validation'}];
+const QN=n=>n+(melo()?' mélodies':rhy()?' rythmes':' questions'),GOOD=()=>melo()?'mélodies réussies':rhy()?'rythmes réussis':'bonnes réponses';
+// Rythme : le « temps » d'une question est l'écart moyen des frappes (en secondes)
+const limTxt=l=>rhy()?`un écart moyen de ${Math.round(l*1000)} ms au plus`:`un temps médian de ${fr(l)} s au plus`;
+const medTxt=m=>rhy()?`Écart moyen ${Math.round(m*1000)} ms`:`Temps médian ${fr(m)} s`;
+const STEPS0=[{t:'Exercice 1',s:'Découverte'},{t:'Exercice 2',s:'Entraînement'},{t:'Exercice 3',s:'Rapidité'},{t:'Bilan',s:'Validation'}];
+const STEPSf=()=>rhy()?[STEPS0[0],STEPS0[1],{t:'Exercice 3',s:'Précision'},STEPS0[3]]:STEPS0;
 const notesOf=L=>L.r.flatMap(([c,a,b])=>Array.from({length:b-a+1},(_,i)=>a+i).flatMap(d=>[c+d,
   ...(L.acc?.includes('s')&&[0,1,3,4,5].includes(d%7)?[c+d+'s']:[]),
   ...(L.acc?.includes('f')&&[1,2,4,5,6].includes(d%7)?[c+d+'f']:[])]));
@@ -414,8 +432,8 @@ const save=()=>{rollWeek();checkBadges();put('solfege-p-'+P.cur,S)};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=i=>document.getElementById(i);
 const T=()=>S.tr[S.track],LVS=()=>TRACKS[S.track].levels,vlv=()=>run?.lv??T().lv,LV=()=>LVS()[vlv()];
-const piano=()=>S.track==='clavier'||S.track==='melodies',theo=()=>S.track==='theorie',melo=()=>S.track==='melodies';
-const TN={noms:'Noms',clavier:'Clavier',theorie:'Théorie',melodies:'Mélodies'};
+const piano=()=>S.track==='clavier'||S.track==='melodies',theo=()=>S.track==='theorie',melo=()=>S.track==='melodies',rhy=()=>S.track==='rythme';
+const TN={noms:'Noms',clavier:'Clavier',theorie:'Théorie',melodies:'Mélodies',rythme:'Rythme'};
 const limOf=L=>L.lim||L.med||TRACKS[S.track].dlim||SLOW;
 const fmt=n=>n.toLocaleString('fr-FR');
 let mel=null,curQ=null,cur=null,last=null,t0=0,busy=false,hint=false,raf=0,ctx=null,combo=0,race=null,paused=false,run=null,lastRes=null,sel=null;
@@ -436,6 +454,7 @@ function pick(){
 function draw(){
   if(!cur)return;
   $('staff').setAttribute('viewBox','0 16 360 184');
+  if(rhy()&&rq){const r=window.RHY.svg(rq,{st:rq.st,taps:rq.marks,head:rq.head});$('q').textContent='';$('staff').setAttribute('viewBox',`0 30 ${r.w} 125`);$('staff').innerHTML=r.svg;$('staff').setAttribute('aria-label',`Rythme à ${rq.meter} temps`);padUI();return}
   if(melo()&&mel){const r=window.MELO.svg(mel,{cur:mel.i,st:mel.st});$('q').textContent='';$('staff').setAttribute('viewBox',`0 16 ${r.w} 184`);$('staff').innerHTML=r.svg;$('staff').setAttribute('aria-label','Mélodie en clé de '+(mel.clef=='G'?'sol':'fa'));return}
   if(theo()){$('q').textContent=curQ.prompt;$('staff').innerHTML=curQ.svg;$('staff').setAttribute('aria-label','Illustration de la question');return}
   $('q').textContent='';
@@ -470,6 +489,12 @@ function renderAnswers(){
     $('hintTxt').textContent="Choisissez la bonne réponse (touches 1 à 4 sur un clavier d'ordinateur). En cas d'erreur, l'explication s'affiche.";
     return;
   }
+  if(rhy()){
+    const L=LV(),mt=L.meter||4,lis=run?.kind==='ex'&&run.k<2;
+    $('answers').innerHTML=`<div id="rhy"><div id="beats" aria-hidden="true">${'<i></i>'.repeat(mt)}</div><button id="pad" type="button"></button>`+(lis?`<div class="rhyAct"><button id="listen" type="button">Écouter le rythme</button></div>`:'')+`</div>`;
+    $('hintTxt').textContent="Touchez le grand bouton pour lancer le métronome : une mesure de décompte, puis tapez au début de chaque note et gardez le doigt appuyé sur les blanches et les rondes. Sur ordinateur : barre d'espace. Avec un casque Bluetooth, le décalage du son est compensé au bout de quelques rythmes.";
+    return;
+  }
   if(!piano()){
     $('answers').innerHTML=`<div id="keys">${NAMES.map((n,i)=>`<button data-i="${i}">${n}<small>${EN[i]}</small></button>`).join('')}</div>`;
     $('hintTxt').textContent="Clavier d'ordinateur : touches 1 à 7 (1 = Do … 7 = Si). « Repère » affiche Sol (clé de sol) ou Fa (clé de fa) en gris ; une réponse aidée ne fait pas progresser la note en révision.";
@@ -494,6 +519,7 @@ function next(){
   if(run?.kind==='defi'){const it=run.items[run.res.length];if(S.track!==it.tr||run.lv!==it.lv){S.track=it.tr;run.lv=it.lv;renderAnswers();setView();applyRotate();render()}}
   cur=pick();last=cur;busy=false;
   if(melo()){mel=window.MELO.gen(cur,LV());mel.i=0;mel.st=[];mel.times=[];mel.err=0}
+  rhyStop();if(rhy()){rq=window.RHY.gen(LV());rq.st=[];rq.state='ready';rq.taps=[]}
   if(theo()){curQ=window.THEORY.gen(cur);$('choices').innerHTML=curQ.choices.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}
   $('fb').textContent='';$('fb').className='';
   document.querySelectorAll('#answers .ok,#answers .ko').forEach(b=>b.classList.remove('ok','ko'));
@@ -503,6 +529,92 @@ function next(){
   cancelAnimationFrame(raf);$('timer').style.width='0';
   const lim=LV().lim;
   if(lim){const tick=()=>{const e=(performance.now()-t0)/1000;$('timer').style.width=Math.min(100,e/lim*100)+'%';if(e>=lim&&!busy){if(!melo())return answer(-1);meloKey(-1);if(!mel||mel.i>=mel.notes.length)return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+}
+
+// ---- Rythme : métronome, frappes, et évaluation de la précision ----
+let rq=null,rhyNodes=[],rhyRaf=0;
+const ac=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
+function blip(t,f,dur=.05,vol=.3,type='square'){
+  try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.03);rhyNodes.push(o)}catch(e){}
+}
+function rhyStop(){rhyNodes.forEach(o=>{try{o.stop()}catch(e){}});rhyNodes=[];cancelAnimationFrame(rhyRaf);if(rq&&rq.state!=='done'){rq.state='ready';rq.head=null}}
+function padUI(){
+  const pad=$('pad');if(!pad||!rq)return;
+  const st=rq.state;pad.className=st==='ready'?'go':'';pad.disabled=st==='listen'||st==='done';
+  if(st==='ready')pad.innerHTML=`Touchez pour démarrer<small>${rq.metro?'Métronome à':'Décompte à'} ${rq.tempo} · une mesure de décompte (${Array.from({length:rq.meter},(_,i)=>i+1).join(', ')})</small>`;
+  else if(st==='count')pad.innerHTML=`${rq.cur||''}<small>Préparez-vous…</small>`;
+  else if(st==='play')pad.innerHTML=`Tapez !<small>Un appui par note, gardez le doigt sur les notes longues</small>`;
+  else if(st==='listen')pad.innerHTML=`Écoutez…<small>Voici le rythme</small>`;
+  else pad.innerHTML=`${rq.ok?'✓ Réussi':'✗ Pas encore'}<small>Triangles sous la ligne : vos frappes · bleu juste, orange un peu décalé, rouge erreur</small>`;
+  const l=$('listen');if(l)l.disabled=st!=='ready';
+}
+function rhyStart(listen){
+  const c=ac(),spb=60/rq.tempo,lead=.3,T0=c.currentTime+lead,P0=performance.now()+lead*1000,cnt=rq.meter,tot=rq.beats;
+  Object.assign(rq,{state:listen?'listen':'count',P0,spb,cnt,taps:[],marks:[],st:[],head:null,cur:0});
+  for(let b=0;b<cnt+tot;b++)if(b<cnt||rq.metro||listen)blip(T0+b*spb,b%rq.meter===0?1760:1180,.04,b<cnt?.35:.2);
+  if(listen)rq.notes.forEach(n=>{if(!n.r)blip(T0+(cnt+n.b)*spb,660,Math.max(.12,n.v*spb*.85),.28,'triangle')});
+  padUI();
+  const dots=[...document.querySelectorAll('#beats i')];
+  const loop=()=>{
+    if(paused||!rq){rhyStop();return}
+    const beat=(performance.now()-P0)/1000/spb;
+    const bi=Math.floor(beat);dots.forEach((d,i)=>{d.className=beat>=0&&(bi%rq.meter)===i&&beat-bi<.3?'on'+(i===0?' one':''):''});
+    if(beat<cnt){if(rq.cur!==bi+1&&beat>=0){rq.cur=bi+1;padUI()}}
+    else if(beat<cnt+tot){if(rq.state==='count'){rq.state='play';padUI()}rq.head=beat-cnt;draw()}
+    else{rq.head=null;dots.forEach(d=>d.className='');
+      if(listen){rq.state='ready';draw();return}
+      if(beat>=cnt+tot+.35/spb+.25)return rhyEval();
+    }
+    rhyRaf=requestAnimationFrame(loop);
+  };
+  rhyRaf=requestAnimationFrame(loop);
+}
+function padDown(){
+  if(!rq||paused||rotPaused||busy||(!run&&!race))return;
+  if(rq.state==='ready'){rhyStart(false);return}
+  if(rq.state==='count'||rq.state==='play'){rq.taps.push({d:performance.now(),u:null});if(S.snd)blip(ac().currentTime,520,.07,.22,'triangle');$('pad')?.classList.add('hit')}
+}
+function padUp(){if(!rq)return;const t=rq.taps[rq.taps.length-1];if(t&&t.u==null)t.u=performance.now();$('pad')?.classList.remove('hit')}
+$('answers').addEventListener('pointerdown',e=>{if(e.target.closest('#pad')){e.preventDefault();try{e.target.closest('#pad').setPointerCapture(e.pointerId)}catch(x){}padDown()}else if(e.target.closest('#listen')&&rq?.state==='ready'){e.preventDefault();rhyStart(true)}});
+['pointerup','pointercancel'].forEach(t=>$('answers').addEventListener(t,e=>{if(e.target.closest('#pad'))padUp()}));
+addEventListener('keyup',e=>{if(e.key===' '&&rhy())padUp()});
+function rhyEval(){
+  rq.state='done';busy=true;
+  const ms=rq.spb*1000,lat=S.lat??Math.round(((ctx?.outputLatency||0)+(ctx?.baseLatency||0))*1000);
+  const exp=rq.notes.map((n,i)=>({n,i,E:rq.P0+(rq.cnt+n.b)*ms})).filter(x=>!x.n.r);
+  const taps=rq.taps.filter(t=>t.d>=exp[0].E+lat-Math.min(300,ms*.5)),used=new Set(),win=Math.min(260,ms*.45);
+  exp.forEach(x=>{let best=-1,bd=1e9;taps.forEach((t,j)=>{if(used.has(j))return;const d=t.d-(x.E+lat);if(Math.abs(d)<=win&&Math.abs(d)<bd){bd=Math.abs(d);best=j}});
+    if(best>=0){used.add(best);x.tap=taps[best];x.err=taps[best].d-(x.E+lat)}});
+  const errs=exp.filter(x=>x.tap).map(x=>x.err).sort((a,b)=>a-b);
+  // Décalage constant (son du téléphone, casque Bluetooth) : appris peu à peu et retiré de l'évaluation
+  const off=errs.length>=2?Math.max(-80,Math.min(120,errs[Math.floor(errs.length/2)])):0;
+  if(errs.length>=3)S.lat=Math.max(-60,Math.min(350,Math.round(lat+off*.5)));
+  const cnt={early:0,late:0,miss:0,short:0};let devs=[];
+  exp.forEach(x=>{
+    if(!x.tap){rq.st[x.i]='miss';cnt.miss++;return}
+    const dv=x.err-off;devs.push(Math.abs(dv));
+    let s=Math.abs(dv)<=75?'ok':Math.abs(dv)<=150?'near':'ko';
+    if(s==='ko')dv<0?cnt.early++:cnt.late++;
+    if(s!=='ko'&&x.n.v>=2&&((x.tap.u??performance.now())-x.tap.d)<.55*x.n.v*ms){s='short';cnt.short++}
+    rq.st[x.i]=s;
+  });
+  const extra=taps.length-used.size,errors=cnt.early+cnt.late+cnt.miss+cnt.short+extra,ok=errors<=1;
+  const prec=devs.length?devs.reduce((a,b)=>a+b,0)/devs.length/1000:.5;
+  rq.marks=taps.map((t,j)=>{const x=exp.find(x=>x.tap===t);return{b:(t.d-lat-off-rq.P0)/ms-rq.cnt,c:x?window.RHY.COL[rq.st[x.i]]:'var(--bad)'}});
+  const pl=(n,a,b)=>n?`${n} ${n>1?b:a}`:'';
+  const parts=[pl(cnt.early,'en avance','en avance'),pl(cnt.late,'en retard','en retard'),pl(cnt.miss,'oubliée','oubliées'),pl(cnt.short,'pas assez tenue','pas assez tenues'),pl(extra,'frappe en trop','frappes en trop')].filter(Boolean);
+  rq.ok=ok;rq.msg=(ok?(errors?'Réussi, 1 erreur : '+parts.join(', '):'Bien en place !'):`${errors} erreurs : ${parts.join(', ')}`)+(devs.length?` · écart moyen ${Math.round(prec*1000)} ms`:'');
+  const good=exp.filter(x=>rq.st[x.i]==='ok').length,near=exp.filter(x=>rq.st[x.i]==='near').length;
+  S.pts+=5*good+3*near;
+  if(ok){combo++;S.maxCombo=Math.max(S.maxCombo||0,combo);const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;S.pts+=10*mult;$('pts').classList.remove('pop');void $('pts').offsetWidth;$('pts').classList.add('pop')}else combo=0;
+  $('fb').className=ok?'ok':'ko';$('fb').textContent=rq.msg;
+  draw();
+  if(!run)return;
+  run.res.push([ok?1:0,Math.round(prec*1000)/1000]);renderDots();save();render();
+  const wait=ok?2600:3600;
+  if(run.res.length>=run.n){const r=run;setTimeout(()=>{if(run===r)endRun()},wait+150)}else setTimeout(next,wait);
 }
 
 // ---- Mélodies : une touche par note ; i = degré (0 = Do), -1 = temps écoulé, -2 = touche noire ----
@@ -608,14 +720,14 @@ function renderDots(){
   if(!run)return;
   const n=run.res.length;
   $('dots').innerHTML=Array.from({length:run.n},(_,i)=>`<i class="${i<n?(run.res[i][0]?'ok':'ko'):i===n?'cur':''}"></i>`).join('');
-  $('runT').textContent=(run.kind==='rev'?'Révision':run.kind==='defi'?'Défi':STEPS[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
+  $('runT').textContent=(run.kind==='rev'?'Révision':run.kind==='defi'?'Défi':STEPSf()[run.k].t)+` · ${Math.min(n+1,run.n)}/${run.n}`;
 }
 function setView(){
   const play=!!(run||race);
   $('home').hidden=play;['stage','fb','answers','hintTxt'].forEach(i=>$(i).hidden=!play);
   $('runbar').hidden=!run;
-  $('raceBtn').hidden=!!run;
-  $('hintBtn').hidden=theo()||melo()||run?.kind==='bil'||run?.kind==='defi';
+  $('raceBtn').hidden=!!run||rhy();
+  $('hintBtn').hidden=theo()||melo()||rhy()||run?.kind==='bil'||run?.kind==='defi';
   $('tabs').hidden=run?.kind==='defi';
 }
 function stepOf(){const tr=T(),lv=tr.lv,ex=tr.ex[lv]||0;return Math.min(ex,3)}
@@ -637,7 +749,7 @@ function begin(){stopRace();renderAnswers();setView();rotPaused=false;applyRotat
 function endRun(){
   if(run.kind==='defi')S.track=run.track0;
   const r=run,tr=T(),ok=r.res.reduce((a,x)=>a+x[0],0),med=median(r.res),lim=r.kind==='defi'?0:limOf(LVS()[r.lv]);
-  run=null;cancelAnimationFrame(raf);
+  run=null;cancelAnimationFrame(raf);rhyStop();
   const res={kind:r.kind,k:r.k,lv:r.lv,ok,n:r.n,med,track:S.track};
   if(r.kind==='ex'){
     res.pass=ok>=EXOK()&&(r.k<2||med<=lim);res.lim=lim;
@@ -662,8 +774,8 @@ function endRun(){
 }
 const stepDesc=k=>{
   const lim=fr(limOf(LV())),kb=LV().kb!=null&&portraitMQ.matches?' Ce niveau se joue téléphone tourné (paysage).':'';
-  if(k===3)return`${QN(BILN())}, sans repère. ★ à ${ONE()} ${GOOD()} avec un temps médian de ${lim} s au plus ; ★★ à ${(BILN()-1)} et plus rapide ; ★★★ sans faute et très rapide. Réussir le bilan ouvre le niveau suivant.`+kb;
-  return`${QN(EXN())} · objectif : ${EXOK()} ${GOOD()}`+(k===2?` avec un temps médian de ${lim} s au plus.`:'.')+[' Prenez votre temps.',' Les notions ratées reviennent plus souvent.',' Visez la vitesse.'][k]+kb;
+  if(k===3)return`${QN(BILN())}, sans repère. ★ à ${ONE()} ${GOOD()} avec ${limTxt(limOf(LV()))} ; ★★ à ${(BILN()-1)} et plus rapide ; ★★★ sans faute et très rapide. Réussir le bilan ouvre le niveau suivant.`+kb;
+  return`${QN(EXN())} · objectif : ${EXOK()} ${GOOD()}`+(k===2?` avec ${limTxt(limOf(LV()))}.`:'.')+(rhy()?[' Le bouton « Écouter » fait entendre le rythme avant de jouer.',' Comptez les temps à voix haute.',' Visez la précision.']:[' Prenez votre temps.',' Les notions ratées reviennent plus souvent.',' Visez la vitesse.'])[k]+kb;
 };
 function resHTML(r){
   const L=LVS()[r.lv],med=r.n?fr(r.med):'–';
@@ -673,17 +785,17 @@ function resHTML(r){
       `<p class="streak">${r.first?`🔥 ${r.streak} jour${r.streak>1?'s':''} d'affilée`:'Défi déjà relevé aujourd’hui : pas de bonus cette fois.'}</p><p class="muted">Un nouveau défi vous attend demain${r.first?' : revenez pour prolonger la série':''}.</p>`+
       `<div class="btns"><button class="go" data-act="home">Continuer</button></div>`;
   }else if(r.kind==='rev'){
-    h+=`<h3>Révision terminée · niveau ${r.lv+1}</h3><div class="big">${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts</p>`+
+    h+=`<h3>Révision terminée · niveau ${r.lv+1}</h3><div class="big">${r.ok}/${r.n}</div><p>${r.n?medTxt(r.med):''} · +${r.gain} pts</p>`+
       (r.nextAt?`<p class="muted">Prochaine révision de ce niveau : ${inDays(r.nextAt)}. Les notions réussies tiendront plus longtemps ; celles ratées reviendront plus tôt.</p>`:'')+
       `<div class="btns"><button class="go" data-act="home">Continuer</button></div>`;
   }else if(r.kind==='ex'){
-    h+=`<h3>${STEPS[r.k].t} · ${r.pass?'réussi ✓':'pas encore'}</h3><div class="big">${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts</p>`;
-    if(!r.pass)h+=`<p class="muted">${r.ok<EXOK()?`Il faut ${EXOK()} ${GOOD()} sur ${EXN()}.`:`Le score est bon ; il faut un temps médian de ${fr(r.lim)} s au plus.`} Les notions ratées reviendront plus souvent.</p>`;
+    h+=`<h3>${STEPSf()[r.k].t} · ${r.pass?'réussi ✓':'pas encore'}</h3><div class="big">${r.ok}/${r.n}</div><p>${r.n?medTxt(r.med):''} · +${r.gain} pts</p>`;
+    if(!r.pass)h+=`<p class="muted">${r.ok<EXOK()?`Il faut ${EXOK()} ${GOOD()} sur ${EXN()}.`:`Le score est bon ; il faut ${limTxt(r.lim)}.`} Les notions ratées reviendront plus souvent.</p>`;
     h+=`<div class="btns">${r.pass?`<button class="go" data-act="step" data-k="${Math.min(r.k+1,3)}">${r.k===2?'Passer au bilan':'Exercice suivant'}</button><button data-act="step" data-k="${r.k}">Refaire</button>`:`<button class="go" data-act="step" data-k="${r.k}">Recommencer</button><button data-act="lesson">Revoir la leçon</button>`}</div>`;
   }else{
-    h+=`<h3>Bilan · ${r.pass?'niveau validé':'pas encore validé'}</h3><div class="big">${r.pass?starHTML(r.stars):''} ${r.ok}/${r.n}</div><p>Temps médian ${med} s · +${r.gain} pts${r.newStars?' · nouvelle étoile':''}</p>`;
+    h+=`<h3>Bilan · ${r.pass?'niveau validé':'pas encore validé'}</h3><div class="big">${r.pass?starHTML(r.stars):''} ${r.ok}/${r.n}</div><p>${r.n?medTxt(r.med):''} · +${r.gain} pts${r.newStars?' · nouvelle étoile':''}</p>`;
     if(r.opened)h+=`<p>Le niveau ${r.opened} est ouvert. Ce niveau-ci reviendra en révision quand il commencera à s'effacer de la mémoire.</p>`;
-    if(!r.pass)h+=`<p class="muted">${r.ok<ONE()?`Il faut ${ONE()} ${GOOD()} sur ${BILN()}.`:`Le score est bon ; il faut un temps médian de ${fr(r.lim)} s au plus.`} Refaites un exercice pour vous entraîner, ou retentez le bilan.</p>`;
+    if(!r.pass)h+=`<p class="muted">${r.ok<ONE()?`Il faut ${ONE()} ${GOOD()} sur ${BILN()}.`:`Le score est bon ; il faut ${limTxt(r.lim)}.`} Refaites un exercice pour vous entraîner, ou retentez le bilan.</p>`;
     const nx=r.lv+1<LVS().length&&T().open>r.lv+1;
     h+=`<div class="btns">${r.pass&&nx?`<button class="go" data-act="next">Niveau suivant</button><button data-act="step" data-k="3">Refaire le bilan</button>`:`<button class="go" data-act="step" data-k="3">${r.pass?'Refaire le bilan':'Retenter le bilan'}</button><button data-act="step" data-k="1">S'entraîner</button>`}</div>`;
   }
@@ -702,7 +814,7 @@ const BADGES=[
   {id:'par',i:'💎',t:'Perfection',d:'Obtenir ★★★ à un bilan',n:1,v:d=>Object.values(d.tr||{}).reduce((a,t)=>a+Object.values(t.stars||{}).filter(x=>x===3).length,0)},
   {id:'st25',i:'⭐',t:'Pluie d’étoiles',d:'Gagner 25 étoiles',n:25,v:starsSum},
   {id:'st75',i:'🌟',t:'Constellation',d:'Gagner 75 étoiles',n:75,v:starsSum},
-  ...['noms','clavier','theorie','melodies'].map((k,j)=>({id:'all-'+k,i:['📖','🎹','📚','🎵'][j],t:['Lecteur','Pianiste','Théoricien','Mélomane'][j],d:`Valider tous les niveaux « ${TN[k]} »`,n:TRACKS[k].levels.length,v:d=>valid(d,k)})),
+  ...['noms','clavier','theorie','melodies','rythme'].map((k,j)=>({id:'all-'+k,i:['📖','🎹','📚','🎵','🥁'][j],t:['Lecteur','Pianiste','Théoricien','Mélomane','Batteur'][j],d:`Valider tous les niveaux « ${TN[k]} »`,n:TRACKS[k].levels.length,v:d=>valid(d,k)})),
   {id:'c10',i:'🎯',t:'Dans le mille',d:'10 bonnes réponses d’affilée',n:10,v:d=>d.maxCombo||0},
   {id:'c25',i:'🚀',t:'Inarrêtable',d:'25 bonnes réponses d’affilée',n:25,v:d=>d.maxCombo||0},
   {id:'race',i:'⏱️',t:'Éclair',d:'30 bonnes réponses en un chrono de 60 s',n:30,v:bestRace},
@@ -764,7 +876,7 @@ function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h
   return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
 function defiItems(){
   const R=seeded(today()+P.cur),one=a=>a[Math.floor(R()*a.length)],items=[],seen=new Set();
-  [['noms',3],['clavier',3],['theorie',3],['melodies',1]].forEach(([tk,n])=>{
+  [['noms',3],['clavier',3],['theorie',2],['melodies',1],['rythme',1]].forEach(([tk,n])=>{
     const tr=S.tr[tk],L=TRACKS[tk].levels,can=i=>i<tr.open&&L[i].kb==null,lvs=L.map((_,i)=>i).filter(can);
     // en priorité, les notions que la courbe de l'oubli signale à revoir
     const due=Object.entries(S.mem).filter(([id,m])=>id.startsWith(tk+':')&&can(m.lv)&&memR(m)<.9).sort((a,b)=>memR(a[1])-memR(b[1]));
@@ -774,9 +886,9 @@ function defiItems(){
       seen.add(tk+':'+k);items.push({tr:tk,lv,k});
     }
   });
-  const m=items.pop();
+  const m=items.splice(-2);
   for(let i=items.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
-  items.push(m);return items;
+  items.push(...m);return items;
 }
 function startDefi(){
   const items=defiItems();lastRes=null;
@@ -786,7 +898,7 @@ function startDefi(){
 function defiCard(){
   const d=S.defi,done=d?.day===today(),sk=streakNow();
   return`<div class="card defi"><h3><span>Défi du jour${done?' ✓':''}</span><span class="streak" title="Jours d'affilée">🔥 ${sk}</span></h3>`+
-    `<p class="muted">${done?`Relevé aujourd’hui : ${d.score}/10. Revenez demain pour ${sk?'prolonger la série':'un nouveau défi'}.`:'10 questions variées (noms, clavier, théorie et une mélodie), avec en priorité les notions à revoir. Bonus de points, plus élevé chaque jour d’affilée.'}`+
+    `<p class="muted">${done?`Relevé aujourd’hui : ${d.score}/10. Revenez demain pour ${sk?'prolonger la série':'un nouveau défi'}.`:'10 questions variées (noms, clavier, théorie, une mélodie et un rythme), avec en priorité les notions à revoir. Bonus de points, plus élevé chaque jour d’affilée.'}`+
     `${d?.best?` Record : ${d.best} jour${d.best>1?'s':''}.`:''}</p><div class="btns"><button class="${done?'':'go'}" data-act="defi">${done?'Rejouer (sans bonus)':'Relever le défi'}</button></div></div>`;
 }
 function renderHome(){
@@ -794,12 +906,12 @@ function renderHome(){
   const RR=lastRes&&lastRes.track===S.track?lastRes:null,stepRes=RR&&(RR.kind==='ex'||RR.kind==='bil')&&RR.lv===lv;
   let h=RR&&(stepRes||RR.kind==='rev'||RR.kind==='defi')?resHTML(RR):'';
   if(RR?.kind!=='defi')h+=defiCard();
-  const steps=STEPS.map((x,k)=>{const done=k<3?ex>k:st>0,open=k<=ex;
+  const steps=STEPSf().map((x,k)=>{const done=k<3?ex>k:st>0,open=k<=ex;
     return`<li class="${done?'done':''}${k===cs?' sel':''}"><button data-act="pick" data-k="${k}" ${open?'':'disabled'} aria-label="${x.t}, ${x.s}${done?', réussi':open?'':', verrouillé'}"><span class="c">${done?(k===3?'★':'✓'):open?(k===3?'B':k+1):'🔒︎'}</span><span>${x.t}<br>${x.s}</span></button></li>`}).join('');
   if(!stepRes){
     const done=cs<3?ex>cs:st>0;
-    h+=`<div class="card"><ol class="path">${steps}</ol></div><div class="card"><h3>${STEPS[cs].t} · ${STEPS[cs].s}${done?' ✓':''}</h3><p>${stepDesc(cs)}</p>`+
-      (cs===3&&tr.bil[lv]?`<p class="muted">Meilleur bilan : ${tr.bil[lv].ok}/${BILN()}, temps médian ${fr(tr.bil[lv].med)} s.</p>`:'')+
+    h+=`<div class="card"><ol class="path">${steps}</ol></div><div class="card"><h3>${STEPSf()[cs].t} · ${STEPSf()[cs].s}${done?' ✓':''}</h3><p>${stepDesc(cs)}</p>`+
+      (cs===3&&tr.bil[lv]?`<p class="muted">Meilleur bilan : ${tr.bil[lv].ok}/${BILN()}, ${medTxt(tr.bil[lv].med).toLowerCase()}.</p>`:'')+
       `<div class="btns"><button class="go" data-act="step" data-k="${cs}">${done?'Refaire':'Commencer'}</button>`+
       (st>0&&lv+1<LVS().length&&tr.open>lv+1?`<button data-act="next">Niveau suivant</button>`:'')+`</div></div>`;
   }else h+=`<div class="card"><ol class="path">${steps}</ol></div>`;
@@ -819,7 +931,7 @@ function render(){
   $('acc').textContent=st>0?'Validé':`${done}/4 étapes`;
   $('accBar').style.width=done/4*100+'%';
   const b=tr.bil[lv],m=lvMem(S.track,lv);
-  $('crit').innerHTML=`<span>Exercices réussis</span><b>${Math.min(ex,3)}/3</b><span>Meilleur bilan (★ à ${ONE()}, ★★ à ${(BILN()-1)}, ★★★ à ${BILN()})</span><b>${b?b.ok+'/'+BILN():'–'}</b><span>Temps médian au bilan (max ${fr(limOf(LVS()[lv]))} s)</span><b>${b?fr(b.med)+' s':'–'}</b><span>Mémoire estimée du niveau</span><b>${st>0&&m.n?Math.round(m.r*100)+' %':'–'}</b><span>Record chrono 60 s</span><b>${tr.best[lv]??'–'}</b>`;
+  $('crit').innerHTML=`<span>Exercices réussis</span><b>${Math.min(ex,3)}/3</b><span>Meilleur bilan (★ à ${ONE()}, ★★ à ${(BILN()-1)}, ★★★ à ${BILN()})</span><b>${b?b.ok+'/'+BILN():'–'}</b><span>${rhy()?`Écart moyen au bilan (max ${Math.round(limOf(LVS()[lv])*1000)} ms)`:`Temps médian au bilan (max ${fr(limOf(LVS()[lv]))} s)`}</span><b>${b?(rhy()?Math.round(b.med*1000)+' ms':fr(b.med)+' s'):'–'}</b><span>Mémoire estimée du niveau</span><b>${st>0&&m.n?Math.round(m.r*100)+' %':'–'}</b><span>Record chrono 60 s</span><b>${tr.best[lv]??'–'}</b>`;
   $('levels').innerHTML=LVS().map((l,i)=>{const lk=i>=tr.open,s=tr.stars[i]||0,mm=s>0?lvMem(S.track,i):null,e=Math.min(tr.ex[i]||0,3);
     return`<li><button data-lv="${i}" ${lk?'disabled':''} class="${i===lv?'cur':''}"><span>${i+1}. ${l.t} — ${l.s}</span>${lk?'<span>🔒︎</span>':`<span class="lvr">${mm?.due?'<span class="mem due">à revoir</span>':''}${s?starHTML(s):`<span class="mem">${e}/4</span>`}</span>`}</button></li>`}).join('');
   const wk=Object.entries(S.st).filter(([,v])=>v[1]>=3&&v[0]<v[1]).map(([k,v])=>[k,v[0]/v[1],v]).sort((a,b)=>a[1]-b[1]).slice(0,6);
@@ -932,12 +1044,13 @@ $('raceDlg').addEventListener('click',e=>{if(e.target===$('raceDlg'))raceClose()
 
 // ---- Commandes ----
 $('answers').addEventListener('click',e=>{
+  if(rhy())return;
   const b=e.target.closest('button');if(!b)return;
   if(melo()){if(b.dataset.s)meloKey(-2,b,+b.dataset.s);else if(b.dataset.i)meloKey(+b.dataset.i,b);return}
   if(b.dataset.m)answer(null,b,null,+b.dataset.m);else if(b.dataset.s)answer(-2,b,+b.dataset.s);else answer(+b.dataset.i,b);
 });
-addEventListener('keydown',e=>{if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
-const changeLevel=()=>{stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
+addEventListener('keydown',e=>{if(rhy()&&e.key===' '&&!document.querySelector('dialog[open]')&&(run||race)){e.preventDefault();if(!e.repeat)padDown();return}if($('dlg').open||$('raceDlg').open||$('lessonDlg').open||$('rankDlg').open||e.target.tagName==='INPUT')return;const k=+e.key;if(LV().kb==null&&k>=1&&k<=(theo()?4:7)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const el=$('answers').querySelector(`[data-i="${k-1}"]`);melo()?meloKey(k-1,el):answer(k-1,el)}});
+const changeLevel=()=>{rhyStop();rq=null;stopRace();run=null;lastRes=null;sel=null;combo=0;last=null;cancelAnimationFrame(raf);save();renderAnswers();setView();rotPaused=false;applyRotate();render();maybeLesson()};
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
   if(a==='pick'){sel=k;lastRes=null;renderHome()}
@@ -949,7 +1062,7 @@ $('home').addEventListener('click',e=>{
   else if(a==='info')openInfo();
   else if(a==='defi')startDefi();
 });
-$('quit').addEventListener('click',()=>{if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
+$('quit').addEventListener('click',()=>{rhyStop();rq=null;if(run?.kind==='defi')S.track=run.track0;run=null;lastRes=null;combo=0;cancelAnimationFrame(raf);$('timer').style.width='0';setView();applyRotate();render()});
 $('revAside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.track!==b.dataset.rk){S.track=b.dataset.rk;changeLevel()}startReview(+b.dataset.lv)});
 $('memInfo2').addEventListener('click',openInfo);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!run&&!race&&!document.querySelector('dialog[open]')&&e.target===document.body){const g=$('home').querySelector('.go');if(g){e.preventDefault();g.click()}}});
@@ -963,7 +1076,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='13';
+const APP_VERSION='14';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
@@ -981,7 +1094,7 @@ const curP=()=>P.list.find(p=>p.id===P.cur);
 function sumP(d){
   const t=d.tr;if(!t)return`Noms : niveau ${(d.lv||0)+1}`;
   if(d.tester)return`Tous les niveaux débloqués · ${fmt(d.pts||0)} pts`;
-  return`Noms ${(t.noms?.lv||0)+1} · Clavier ${(t.clavier?.lv||0)+1} · Théorie ${(t.theorie?.lv||0)+1} · Mélodies ${(t.melodies?.lv||0)+1}`+(d.defi?.streak&&(d.defi.day===today()||d.defi.day===yday())?` · 🔥 ${d.defi.streak}`:'')+` · ${fmt(d.pts||0)} pts`;
+  return`Noms ${(t.noms?.lv||0)+1} · Clavier ${(t.clavier?.lv||0)+1} · Théorie ${(t.theorie?.lv||0)+1} · Mélodies ${(t.melodies?.lv||0)+1} · Rythme ${(t.rythme?.lv||0)+1}`+(d.defi?.streak&&(d.defi.day===today()||d.defi.day===yday())?` · 🔥 ${d.defi.streak}`:'')+` · ${fmt(d.pts||0)} pts`;
 }
 function renderProfiles(){
   $('who').innerHTML=av(curP())+`<span>${esc(curP().name)}</span>`;
@@ -991,7 +1104,7 @@ function renderProfiles(){
       (P.list.length>1?`<button class="del" data-del="${p.id}">${delArm===p.id?'Confirmer ?':'Supprimer'}</button>`:'')+`</div></li>`;
     const d=p.id===P.cur?S:load('solfege-p-'+p.id)||{};
     return`<li><button class="row" data-id="${p.id}" ${p.id===P.cur?'aria-current="true"':''}>${av(p)}<span class="nm">${esc(p.name)}<small>${sumP(d)}</small></span>${p.id===P.cur?'<span class="ck" aria-label="profil actif">✓</span>':''}</button></li>`;
-  }).join('')+(editMode?`<li><button class="row" id="mkTester"><span class="av" style="background:var(--soft)" aria-hidden="true">★</span><span class="nm">Créer un profil super testeur<small>Tous les niveaux des 4 parcours débloqués</small></span></button></li>`:'');
+  }).join('')+(editMode?`<li><button class="row" id="mkTester"><span class="av" style="background:var(--soft)" aria-hidden="true">★</span><span class="nm">Créer un profil super testeur<small>Tous les niveaux des 5 parcours débloqués</small></span></button></li>`:'');
   $('addF').hidden=editMode;
 }
 function openDlg(){editMode=false;delArm=null;renderProfiles();try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}$('dlg').focus()}
