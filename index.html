@@ -34,7 +34,9 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;p
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:18px;margin:0 0 10px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.lv{font-weight:600}
+.lv{font-weight:600;flex:1 1 auto;min-width:0}
+.lv .k{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.tools{flex:none}.tools button{white-space:nowrap}
 .lv small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 .tools{display:flex;gap:8px}
 button{touch-action:manipulation;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
@@ -124,7 +126,8 @@ button.row:active,button.row:hover{background:var(--card)}
 #choices button.ok{background:var(--acc);color:#fff;border-color:var(--acc)}
 #choices button.ko{background:var(--bad);color:#fff;border-color:var(--bad)}
 #tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:430px){#tabs button{font-size:14px}}
+@media(max-width:430px){#tabs button{font-size:14px}.tools .lbl{display:none}}
+@media(max-width:350px){#tabs{gap:2px;padding:3px}#tabs button{font-size:12.5px;padding:0 1px}}
 #rhy{display:grid;gap:10px}
 #beats{display:flex;justify-content:center;gap:12px;min-height:22px}
 #beats i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:background .06s}
@@ -165,7 +168,7 @@ button.row:active,button.row:hover{background:var(--card)}
 .test button{font-weight:600}.test small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
 .arc h3{display:flex;justify-content:space-between;gap:10px}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.games:empty{display:none}
-.games .card{display:flex;flex-direction:column}.games .btns{margin-top:auto;padding-top:8px}.games h3{font-size:17px;flex-wrap:nowrap;white-space:nowrap}.games p{font-size:14px}
+.games .card{display:flex;flex-direction:column}.games .btns{margin-top:auto;padding-top:8px}.games h3{font-size:17px;white-space:nowrap}.games .meta{margin:2px 0 6px;font-size:14px;font-weight:600}.games p{font-size:14px}
 #dots .hearts{font-size:18px;letter-spacing:2px;flex:none}
 #stage.hurt{animation:hurt .35s}
 @keyframes hurt{30%{box-shadow:inset 0 0 0 4px var(--bad)}}
@@ -223,7 +226,8 @@ button.row:active,button.row:hover{background:var(--card)}
 .mem{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
 .mem.due{color:var(--bad)}
 .lvr{display:flex;align-items:center;gap:8px}
-#tabs button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:6px;vertical-align:middle}
+#tabs button{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs button i{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 #runbar{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 #runbar[hidden],#home[hidden],[hidden]{display:none!important}
 #runT{font-weight:600;font-size:15px;white-space:nowrap}
@@ -280,7 +284,7 @@ body.rot #piano{visibility:hidden}
     <div class="lv" id="lvname">Niveau 1</div>
     <div class="tools">
       <button id="hintBtn" aria-pressed="false" title="Afficher la note repère de la clé">Repère</button>
-      <button id="micBtn" aria-pressed="false" hidden title="Jouer les notes sur un vrai piano (micro)">🎤 Piano</button>
+      <button id="micBtn" aria-pressed="false" hidden title="Jouer les notes sur un vrai piano (micro)" aria-label="Piano réel (micro)">🎤<span class="lbl"> Piano</span></button>
       <button id="sndBtn" aria-pressed="true" title="Jouer la note après chaque réponse">Son</button>
     </div>
   </div>
@@ -1111,7 +1115,7 @@ const arcG=()=>arc||(qa&&{wave:qa.wave,score:Math.max(0,S.pts-qa.pts0),lives:qa.
 function arcPool(){const tr=T(),set=new Set();LVS().forEach((l,i)=>{if(i<tr.open&&l.kb==null&&l.r)notesOf(l).forEach(k=>set.add(k))});return[...set]}
 function arcCard(){
   const best=S.arcade?.[S.track]||0;
-  return`<div class="card arc"><h3><span>🎮 Arcade</span><span class="streak">${best?'🏆 '+fmt(best):''}</span></h3><p class="muted">${theo()?'Survie : un maximum de bonnes réponses, de plus en plus vite. 3 vies.':melo()?'Survie : enchaînez les mélodies, de plus en plus vite. 3 vies.':`Pluie de notes : ${piano()?'jouez':'nommez'}-les avant la clé. 3 vies.`}</p><div class="btns"><button class="go" data-act="arc">Jouer</button></div></div>`;
+  return`<div class="card arc"><h3>🎮 Arcade</h3><p class="meta">🏆 Record : ${best?fmt(best):'–'}</p><p class="muted">${theo()?'Survie : un maximum de bonnes réponses, de plus en plus vite. 3 vies.':melo()?'Survie : enchaînez les mélodies, de plus en plus vite. 3 vies.':`Pluie de notes : ${piano()?'jouez':'nommez'}-les avant la clé. 3 vies.`}</p><div class="btns"><button class="go" data-act="arc">Jouer</button></div></div>`;
 }
 function arcStart(){
   stopQa();rhyStop();run=null;lastRes=null;cancelAnimationFrame(raf);arcStop();
@@ -1259,7 +1263,7 @@ function startDefi(){
 }
 function defiCard(){
   const d=S.defi,done=d?.day===today(),sk=streakNow();
-  return`<div class="card defi"><h3><span>🎯 Défi${done?' ✓':''}</span><span class="streak" title="Jours d'affilée">🔥 ${sk}</span></h3>`+
+  return`<div class="card defi"><h3>🎯 Défi${done?' ✓':''}</h3><p class="meta" title="Jours d'affilée">🔥 Série : ${sk} jour${sk>1?'s':''}</p>`+
     `<p class="muted">${done?`Relevé : ${d.score}/10. Revenez demain${sk?' pour la série':''}.`:'10 questions de tous les parcours. Bonus chaque jour d’affilée.'}</p><div class="btns"><button class="${done?'':'go'}" data-act="defi">${done?'Rejouer':'Relever'}</button></div></div>`;
 }
 function renderHome(){
@@ -1284,9 +1288,9 @@ function renderHome(){
 function render(){
   const tr=T(),L=LV(),lv=tr.lv,ex=tr.ex[lv]||0,st=tr.stars[lv]||0;
   document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tr===S.track);b.innerHTML=TN[b.dataset.tr]+(b.dataset.tr!=='melodies'&&dueLevels(b.dataset.tr).length?'<i title="Révision conseillée"></i>':'')});
-  $('lvname').innerHTML=(run?.kind==='defi'?`Défi du jour · ${TN[S.track]}<small>Niveau ${vlv()+1} · ${L.t}</small>`:(run?.kind==='rev'?`Révision · niveau ${vlv()+1} · ${L.t}`:`Niveau ${lv+1} · ${L.t}`)+`<small>${L.s}</small>`)+(lessonOf()&&!run&&!qa?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
-  if(arc)$('lvname').innerHTML=`Arcade · Pluie de notes<small>${TN[S.track]} · notes des niveaux débloqués</small>`;
-  if(qa)$('lvname').innerHTML=`Arcade · Survie<small>${TN[S.track]} · niveau ${vlv()+1} · ${esc(L.t)}</small>`;
+  $('lvname').innerHTML=(run?.kind==='defi'?`<span class="k">Défi du jour · ${TN[S.track]}</span>Niveau ${vlv()+1} · ${L.t}<small>${L.s}</small>`:(run?.kind==='rev'?`<span class="k">Révision · niveau ${vlv()+1}</span>${L.t}`:`<span class="k">Niveau ${lv+1}</span>${L.t}`)+`<small>${L.s}</small>`)+(lessonOf()&&!run&&!qa?'<button class="lessonLink" id="lessonBtn">Revoir la leçon</button>':'');
+  if(arc)$('lvname').innerHTML=`<span class="k">Arcade · ${TN[S.track]}</span>Pluie de notes<small>Notes des niveaux débloqués</small>`;
+  if(qa)$('lvname').innerHTML=`<span class="k">Arcade · ${TN[S.track]}</span>Survie<small>Niveau ${vlv()+1} · ${esc(L.t)}</small>`;
   $('pts').textContent=fmt(S.pts);
   const mult=combo>=20?4:combo>=10?3:combo>=5?2:1;
   $('combo').hidden=combo<2;$('combo').textContent=`Combo ${combo}`+(mult>1?` · ×${mult}`:'');
@@ -1400,7 +1404,7 @@ $('reset').addEventListener('click',e=>{
   const t=S.tester;S=fresh();if(t){S.tester=true;migrate(S)}armed=false;e.target.textContent='Remettre la progression à zéro';changeLevel();
 });
 // ---- Mises à jour ----
-const APP_VERSION='25';
+const APP_VERSION='26';
 let reg=null;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
